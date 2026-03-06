@@ -37,6 +37,17 @@ The system SHALL provide animated feedback for letter reveals, wrong guesses, an
 - **WHEN** a round ends in a win or loss
 - **THEN** the interface presents a distinct animated result state for the outcome
 
+### Requirement: The hanging character evokes a Dalton-style outlaw
+The system SHALL depict the hanging character as a lanky western-comic outlaw with clear Dalton-inspired visual cues such as striped yellow prison clothing, a dark hat, and a playful cartoon silhouette.
+
+#### Scenario: Active scene shows outlaw styling
+- **WHEN** the gameplay scene is visible
+- **THEN** the hanging character reads visually as a Dalton-style outlaw rather than a generic stick figure
+
+#### Scenario: Styling remains readable during animation
+- **WHEN** the hanging character sways or the scene animates
+- **THEN** the outlaw styling remains recognizable and does not obscure the game state
+
 ### Requirement: Lobby interactions are visually expressive
 The system SHALL present room cards, action buttons, and waiting-room elements with playful visual treatment that makes discovery and joining feel like part of the game world.
 

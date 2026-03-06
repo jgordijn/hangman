@@ -66,6 +66,26 @@ The system SHALL maintain a single shared game state per room so that both playe
 - **WHEN** one player submits an incorrect letter guess during an active round
 - **THEN** both players see the shared wrong-attempt count and hangman state update for the room
 
+### Requirement: Guessing alternates between the two players
+The system SHALL enforce alternating turns during an active round so only the player whose turn is active can submit the next letter guess.
+
+#### Scenario: Turn passes after a valid guess
+- **WHEN** the active player submits a non-duplicate letter during an active round and the round does not end
+- **THEN** the next turn is assigned to the other player in the room
+
+#### Scenario: Out-of-turn guess is rejected
+- **WHEN** a player tries to guess while it is the other player's turn
+- **THEN** the system rejects the guess and indicates whose turn is active
+
+### Requirement: Players can leave a table and return to the saloon
+The system SHALL allow a player to leave the active table view and return to the saloon without losing access to the rest of the application.
+
+#### Scenario: Active player returns to saloon
+- **WHEN** a player chooses to leave an active or waiting table
+- **THEN** the system returns that player to the saloon view
+
+
+
 ### Requirement: Rooms support rematch without leaving
 The system SHALL let the two players start another round from the same room after a round ends.
 
