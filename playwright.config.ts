@@ -11,6 +11,9 @@ const PORT = 4573;
 
 export default defineConfig({
 	testDir: './e2e',
+	// The dev-mode smoke test has its own config + webServer
+	// (playwright.dev.config.ts); exclude it from the production suite.
+	testIgnore: /dev-.*\.spec\.ts/,
 	timeout: 30_000,
 	fullyParallel: false, // the server is stateful; run sequentially
 	retries: 0,

@@ -1,20 +1,12 @@
 import type { WebSocketHandler } from 'svelte-adapter-bun';
-import { GameEngine } from '$lib/server/game-engine';
-import { RoomManager } from '$lib/server/room-manager';
-import { SessionHub, type Session } from '$lib/server/session-hub';
+import { hub } from '$lib/server/hub';
+import type { Session } from '$lib/server/session-hub';
 import {
 	IncomingMessageSchema,
 	type OutgoingMessage
 } from '$lib/shared/messages';
 
-/**
- * Process-wide singletons. `svelte-adapter-bun` runs the whole SvelteKit
- * app in one Bun process, so we can keep in-memory room state here and
- * reuse it across every HTTP and WebSocket request.
- */
-const rooms = new RoomManager();
-const engine = new GameEngine();
-export const hub = new SessionHub(rooms, engine);
+export { hub };
 
 interface SocketData {
 	session: Session;
