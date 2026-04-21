@@ -2,14 +2,25 @@
 	import '../app.css';
 	import { onMount, onDestroy } from 'svelte';
 	import { createGameStore, type GameStore } from '$lib/client/game-store';
-	import { setGameStore } from '$lib/client/context';
+	import { setGameStore, setPublicBaseUrl } from '$lib/client/context';
 	import AmbientScene from '$lib/client/components/AmbientScene.svelte';
 
 	let store: GameStore | null = $state(null);
+	let publicBaseUrl = $state<string | null>(null);
+
+	setPublicBaseUrl(() => publicBaseUrl);
 
 	onMount(() => {
 		store = createGameStore({});
 		setGameStore(store);
+		fetch('/api/config')
+			.then((r) => r.json())
+			.then((cfg: { publicBaseUrl: string }) => {
+				publicBaseUrl = cfg.publicBaseUrl;
+			})
+			.catch(() => {
+				publicBaseUrl = null;
+			});
 	});
 
 	onDestroy(() => {

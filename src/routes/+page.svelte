@@ -15,10 +15,14 @@
 	let playerName = $state('');
 	let roomLinkInput = $state('');
 
-	// When this page navigates off-the-client to a joined room, push to
-	// the room route so deep linking and refresh work naturally.
+	// When this page navigates the client to a joined room, push to the
+	// room route. We only arm the effect after an explicit create/join
+	// action — otherwise landing on `/` after leaving a room would bounce
+	// right back before the `left-room` frame arrives.
+	let navigationArmed = $state(false);
 	$effect(() => {
-		if (gs.room && gs.playerId) {
+		if (navigationArmed && gs.room && gs.playerId) {
+			navigationArmed = false;
 			goto(`/room/${gs.room.id}`);
 		}
 	});
@@ -29,17 +33,20 @@
 		playerName: string;
 	}) {
 		playerName = input.playerName;
+		navigationArmed = true;
 		store.createRoom(input);
 	}
 
 	function handleJoinById(roomId: string, name: string) {
 		if (!roomId) return;
 		playerName = name;
+		navigationArmed = true;
 		store.joinRoom(roomId, name);
 	}
 
 	function handleJoinRandom(name: string) {
 		playerName = name;
+		navigationArmed = true;
 		store.joinRandom(name);
 	}
 

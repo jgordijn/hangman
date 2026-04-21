@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+build
+coverage
+test-results
+playwright-report
+.env
+.env.*
+.git
+.pi
+.worktrees
+openspec

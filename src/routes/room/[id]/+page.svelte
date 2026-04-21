@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
-	import { useGameStore } from '$lib/client/context';
+	import { useGameStore, usePublicBaseUrl } from '$lib/client/context';
 	import { deriveRoomView } from '$lib/client/room-view';
 	import GameplayBoard from '$lib/client/components/GameplayBoard.svelte';
 	import JoinForm from '$lib/client/components/JoinForm.svelte';
@@ -16,7 +16,10 @@
 	onDestroy(unsubscribe);
 
 	const roomId = $derived(page.params.id ?? '');
-	const view = $derived(gs.room ? deriveRoomView(gs.room, gs.playerId) : null);
+	const getBaseUrl = usePublicBaseUrl();
+	const view = $derived(
+		gs.room ? deriveRoomView(gs.room, gs.playerId, { origin: getBaseUrl() }) : null
+	);
 
 	onMount(() => {
 		// If we already have a playerId in this room, re-subscribe; otherwise
@@ -26,17 +29,16 @@
 		}
 	});
 
+	let hadRoom = $state(false);
 	$effect(() => {
-		// If the server tells us we left the room, go back to the saloon.
-		if (gs.room === null && gs.lastError?.code !== 'full' && !joiningByLink) {
+		if (gs.room) hadRoom = true;
+		// Only navigate away if the user used to have a room and now doesn't.
+		if (hadRoom && gs.room === null) {
 			goto('/');
 		}
 	});
 
-	let joiningByLink = $state(false);
-
 	function joinHere(name: string) {
-		joiningByLink = true;
 		store.joinRoom(roomId, name);
 	}
 
@@ -50,7 +52,7 @@
 
 	function leave() {
 		store.leave();
-		goto('/');
+		void goto('/');
 	}
 </script>
 
@@ -59,7 +61,7 @@
 </svelte:head>
 
 {#if !gs.room || gs.room.id !== roomId}
-	<div class="max-w-xl mx-auto">
+	<div class="max-w-xl mx-auto" data-testid="room-join">
 		<JoinForm
 			label={`Joining table ${roomId.slice(0, 8)}…`}
 			cta="Take a seat"

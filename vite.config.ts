@@ -10,7 +10,7 @@ export default defineConfig({
 		setupFiles: ['./src/test-setup.ts'],
 		coverage: {
 			provider: 'v8',
-			include: ['src/lib/**/*.ts', 'src/hooks.server.ts'],
+			include: ['src/lib/**/*.ts', 'src/hooks.server.ts', 'src/routes/**/+server.ts'],
 			exclude: [
 				'src/lib/**/*.{test,spec}.ts',
 				'src/lib/**/index.ts',
