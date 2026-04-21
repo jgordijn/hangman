@@ -95,6 +95,11 @@ function wsSend(message) {
 function navigate(view) {
   state.view = view;
   state.guessError = null;
+  if (view === 'lobby') {
+    startLobbyPolling();
+  } else {
+    stopLobbyPolling();
+  }
   render();
 }
 
@@ -193,10 +198,22 @@ function renderLobby() {
     document.getElementById('btn-join-code').onclick = handleJoinByCode;
   }, 0);
 
-  // Poll lobby
-  refreshLobby();
-
   return container;
+}
+
+let lobbyPollInterval = null;
+
+function startLobbyPolling() {
+  if (lobbyPollInterval) return;
+  lobbyPollInterval = setInterval(refreshLobby, 3000);
+  refreshLobby(); // initial fetch immediately
+}
+
+function stopLobbyPolling() {
+  if (lobbyPollInterval) {
+    clearInterval(lobbyPollInterval);
+    lobbyPollInterval = null;
+  }
 }
 
 async function refreshLobby() {
@@ -204,7 +221,30 @@ async function refreshLobby() {
     const data = await apiGet('/api/lobby');
     state.lobbyRooms = data.rooms;
     if (state.view === 'lobby') {
-      render();
+      const roomList = document.getElementById('room-list');
+      if (roomList) {
+        roomList.innerHTML = '';
+        if (state.lobbyRooms.length === 0) {
+          roomList.innerHTML = `<div class="empty-lobby">No public tables waiting... Be the first to open one!</div>`;
+        } else {
+          state.lobbyRooms.forEach(room => {
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.innerHTML = `
+              <div class="room-info">
+                <span class="badge badge-${room.language}">${room.language}</span>
+                <span class="badge badge-${room.visibility}">${room.visibility}</span>
+                <span>Table #${room.code}</span>
+                <span>${room.playerCount}/${room.maxPlayers} players</span>
+              </div>
+              <button class="western-btn secondary" data-room-id="${room.id}">Join</button>
+            `;
+            const joinBtn = card.querySelector('button');
+            joinBtn.onclick = () => handleJoinRoom(room.id);
+            roomList.appendChild(card);
+          });
+        }
+      }
     }
   } catch (e) {
     console.error('Lobby refresh failed', e);
