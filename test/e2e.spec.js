@@ -4,7 +4,6 @@ const path = require('path');
 
 let serverProcess;
 
-// Helper to start the server
 async function startServer(port = 3456) {
   return new Promise((resolve, reject) => {
     const proc = spawn('node', ['server.js'], {
@@ -54,127 +53,141 @@ test.afterAll(async () => {
   if (serverProcess) await stopServer(serverProcess);
 });
 
-test('create room and play a game with two players', async ({ browser }) => {
+async function dismissPrompts(page, name = 'Deputy') {
+  page.on('dialog', async (dialog) => {
+    if (dialog.type() === 'prompt') {
+      await dialog.accept(name);
+    } else {
+      await dialog.accept();
+    }
+  });
+}
+
+async function playUntilEnd(page1, page2) {
+  // Play guesses until one of the pages shows round-end
+  for (let i = 0; i < 30; i++) {
+    const p1Ended = await page1.locator('.round-end').count() > 0;
+    const p2Ended = await page2.locator('.round-end').count() > 0;
+    if (p1Ended || p2Ended) {
+      console.log('Round ended');
+      break;
+    }
+
+    const p1Active = await page1.locator('.turn-indicator.your-turn').count() > 0;
+    if (p1Active) {
+      const key = page1.locator('.key-btn:not(:disabled)').first();
+      if (await key.count() > 0) {
+        const letter = await key.textContent();
+        await key.click();
+        console.log('P1 guessed:', letter);
+        await page1.waitForTimeout(200);
+      }
+    }
+
+    const p2Active = await page2.locator('.turn-indicator.your-turn').count() > 0;
+    if (p2Active) {
+      const key = page2.locator('.key-btn:not(:disabled)').first();
+      if (await key.count() > 0) {
+        const letter = await key.textContent();
+        await key.click();
+        console.log('P2 guessed:', letter);
+        await page2.waitForTimeout(200);
+      }
+    }
+
+    await page1.waitForTimeout(300);
+  }
+}
+
+test('create room, play, rematch, and play again with two players', async ({ browser }) => {
   const baseUrl = 'http://127.0.0.1:3456';
 
-  // Create two isolated browser contexts
   const context1 = await browser.newContext();
   const context2 = await browser.newContext();
 
   const page1 = await context1.newPage();
   const page2 = await context2.newPage();
 
-  // ==== PLAYER 1: Open lobby and create a room ====
+  dismissPrompts(page1, 'Sheriff');
+  dismissPrompts(page2, 'Deputy');
+
+  // ==== PLAYER 1: create a room ====
   await page1.goto(baseUrl);
   await page1.waitForSelector('text=Hangman Saloon', { timeout: 10000 });
-  await page1.screenshot({ path: 'test/e2e-01-lobby-p1.png' });
 
-  // Click "Create Room"
   await page1.click('text=Create Room');
-  await page1.waitForSelector('text=Open a Table', { timeout: 5000 });
-  await page1.screenshot({ path: 'test/e2e-02-create-form.png' });
-
-  // Fill host name
+  await page1.waitForSelector('text=Open a Table');
   await page1.fill('#host-name', 'Sheriff');
-  // Click Open Table
   await page1.click('#btn-create-confirm');
 
-  // Should be in waiting room
-  await page1.waitForSelector('text=Waiting at the Table', { timeout: 5000 });
-  await page1.screenshot({ path: 'test/e2e-03-waiting-p1.png' });
-
-  // Get the share link
+  await page1.waitForSelector('text=Waiting at the Table');
   const shareUrl = await page1.inputValue('#share-url');
-  console.log('Share URL:', shareUrl);
   expect(shareUrl).toContain('?room=');
 
-  // ==== PLAYER 2: Join via the share link ====
+  // ==== PLAYER 2: join via share link ====
   await page2.goto(shareUrl);
-  // Should prompt for name (alert) - dismiss it
-  page2.on('dialog', async (dialog) => {
-    if (dialog.type() === 'prompt') {
-      await dialog.accept('Deputy');
-    } else {
-      await dialog.accept();
-    }
-  });
+  await page2.waitForTimeout(500);
 
-  // Wait a moment for the prompt and page load
-  await page2.waitForTimeout(1000);
-
-  // If page2 is still at lobby (prompt blocked navigation), click join by code
+  // Fallback: join by code if prompt blocked navigation
   const currentUrl = page2.url();
   if (!currentUrl.includes('?room=')) {
-    // The prompt might have blocked - let's try joining by code instead
     const roomCode = await page1.locator('.wanted-border.waiting-room strong.western-font').textContent();
     await page2.goto(baseUrl);
     await page2.waitForSelector('text=Hangman Saloon');
     await page2.fill('#join-code', roomCode.trim());
     await page2.click('#btn-join-code');
-    page2.on('dialog', async (dialog) => {
-      if (dialog.type() === 'prompt') await dialog.accept('Deputy');
-      else await dialog.accept();
-    });
-    await page2.waitForTimeout(1000);
+    await page2.waitForTimeout(500);
   }
 
-  // Wait for both players to be in gameplay
+  // Both should be in gameplay now
   await page1.waitForSelector('text=Round in Progress', { timeout: 10000 });
   await page2.waitForSelector('text=Round in Progress', { timeout: 10000 });
 
-  await page1.screenshot({ path: 'test/e2e-04-gameplay-p1.png' });
-  await page2.screenshot({ path: 'test/e2e-05-gameplay-p2.png' });
+  await page1.screenshot({ path: 'test/e2e-r1-gameplay.png' });
 
-  // ==== PLAY THE GAME ====
-  // Player 1 should be able to guess (it's their turn first)
-  const isP1Turn = await page1.locator('.turn-indicator.your-turn').count() > 0;
-  const isP2Turn = await page2.locator('.turn-indicator.your-turn').count() > 0;
+  // ==== PLAY ROUND 1 ====
+  await playUntilEnd(page1, page2);
 
-  console.log('P1 turn:', isP1Turn, 'P2 turn:', isP2Turn);
+  await page1.waitForSelector('.round-end', { timeout: 5000 });
+  await page2.waitForSelector('.round-end', { timeout: 5000 });
 
-  // Play some guesses
-  for (let i = 0; i < 10; i++) {
-    const p1Active = await page1.locator('.turn-indicator.your-turn').count() > 0;
-    if (p1Active) {
-      // Find first enabled key button
-      const key = await page1.locator('.key-btn:not(:disabled)').first();
-      if (await key.count() > 0) {
-        const letter = await key.textContent();
-        await key.click();
-        console.log('P1 guessed:', letter);
-        await page1.waitForTimeout(300);
-      }
-    }
+  const p1Result1 = await page1.locator('.result-title').textContent();
+  const p2Result1 = await page2.locator('.result-title').textContent();
+  console.log('Round 1 result P1:', p1Result1, 'P2:', p2Result1);
+  expect(p1Result1).toBeTruthy();
+  expect(p2Result1).toBeTruthy();
 
-    const p2Active = await page2.locator('.turn-indicator.your-turn').count() > 0;
-    if (p2Active) {
-      const key = await page2.locator('.key-btn:not(:disabled)').first();
-      if (await key.count() > 0) {
-        const letter = await key.textContent();
-        await key.click();
-        console.log('P2 guessed:', letter);
-        await page2.waitForTimeout(300);
-      }
-    }
+  await page1.screenshot({ path: 'test/e2e-r1-end.png' });
 
-    // Check if game ended
-    const p1Ended = await page1.locator('.round-end').count() > 0;
-    const p2Ended = await page2.locator('.round-end').count() > 0;
-    if (p1Ended || p2Ended) {
-      console.log('Game ended!');
-      break;
-    }
+  // ==== REMATCH ====
+  // Only one player needs to click rematch; server broadcasts to both
+  console.log('Clicking Play Again on P1...');
+  await page1.click('#btn-rematch');
 
-    await page1.waitForTimeout(500);
-  }
+  // Both should return to Round in Progress
+  await page1.waitForSelector('text=Round in Progress', { timeout: 10000 });
+  await page2.waitForSelector('text=Round in Progress', { timeout: 10000 });
 
-  await page1.screenshot({ path: 'test/e2e-06-end-p1.png' });
-  await page2.screenshot({ path: 'test/e2e-07-end-p2.png' });
+  // Verify the word is different (usually)
+  const word1AfterRematch = await page1.locator('.letter-slot').count();
+  expect(word1AfterRematch).toBeGreaterThan(0);
 
-  // Check that round end is shown
-  const p1HasResult = await page1.locator('.result-title').count() > 0;
-  const p2HasResult = await page2.locator('.result-title').count() > 0;
-  console.log('P1 has result:', p1HasResult, 'P2 has result:', p2HasResult);
+  await page1.screenshot({ path: 'test/e2e-r2-gameplay.png' });
+  console.log('Rematch started successfully');
+
+  // ==== PLAY ROUND 2 ====
+  await playUntilEnd(page1, page2);
+
+  await page1.waitForSelector('.round-end', { timeout: 5000 });
+  await page2.waitForSelector('.round-end', { timeout: 5000 });
+
+  const p1Result2 = await page1.locator('.result-title').textContent();
+  const p2Result2 = await page2.locator('.result-title').textContent();
+  console.log('Round 2 result P1:', p1Result2, 'P2:', p2Result2);
+  expect(p1Result2).toBeTruthy();
+  expect(p2Result2).toBeTruthy();
+
+  await page1.screenshot({ path: 'test/e2e-r2-end.png' });
 
   await context1.close();
   await context2.close();

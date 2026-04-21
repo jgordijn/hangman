@@ -75,6 +75,9 @@ function handleWsMessage(msg) {
     if (msg.room.status === 'playing' && state.view === 'waiting') {
       state.view = 'playing';
     }
+    if (msg.room.status === 'playing' && state.view === 'roundEnd') {
+      state.view = 'playing';
+    }
     if (msg.room.status === 'finished' && state.view === 'playing') {
       state.view = 'roundEnd';
     }
