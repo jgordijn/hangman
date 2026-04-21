@@ -4,7 +4,7 @@ import { handleWebsocket } from './hooks.server';
 type WS = {
 	sent: string[];
 	send: (data: string) => void;
-	data: Parameters<typeof handleWebsocket.open>[0]['data'];
+	data: { session: ReturnType<typeof import('$lib/server/session-hub').SessionHub.prototype.connect> };
 };
 
 function fakeWs(): WS {

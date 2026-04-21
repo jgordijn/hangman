@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fonts imported at runtime so the app works offline-friendly in dev. */
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Smokum&family=Special+Elite&display=swap');
+
+@layer base {
+	html,
+	body {
+		height: 100%;
+	}
+	body {
+		@apply bg-parchment text-saddleDark font-body;
+		background-image:
+			radial-gradient(ellipse at top, rgba(233, 162, 59, 0.25), transparent 65%),
+			radial-gradient(ellipse at bottom, rgba(107, 58, 31, 0.2), transparent 60%);
+	}
+	h1,
+	h2,
+	h3 {
+		@apply font-display tracking-wider text-saddleDark;
+	}
+}
+
+@layer components {
+	.panel {
+		@apply rounded-lg border-4 border-saddleDark bg-parchmentDark/90 px-6 py-5 shadow-panel;
+	}
+	.btn-primary {
+		@apply inline-flex items-center justify-center gap-2 rounded-md border-4 border-saddleDark
+			bg-rust px-5 py-2 font-display text-lg uppercase tracking-wider text-parchment shadow-button
+			transition-transform hover:-translate-y-0.5 hover:shadow-buttonHover active:translate-y-0
+			active:shadow-button disabled:opacity-50 disabled:hover:translate-y-0;
+	}
+	.btn-ghost {
+		@apply inline-flex items-center justify-center gap-2 rounded-md border-2 border-saddleDark
+			bg-parchment px-4 py-2 font-display uppercase tracking-wider text-saddleDark
+			transition-colors hover:bg-parchmentDark disabled:opacity-50;
+	}
+	.room-card {
+		@apply panel flex items-center justify-between gap-4;
+	}
+	.badge {
+		@apply rounded-full border-2 border-saddleDark bg-sunset px-3 py-0.5 font-display text-sm uppercase tracking-wider text-saddleDark;
+	}
+	.badge-lang {
+		@apply badge bg-sage text-parchment;
+	}
+}

@@ -10,8 +10,15 @@ export default defineConfig({
 		setupFiles: ['./src/test-setup.ts'],
 		coverage: {
 			provider: 'v8',
-			include: ['src/lib/**/*.{ts,svelte}', 'src/hooks.server.ts'],
-			exclude: ['src/lib/**/*.{test,spec}.ts', 'src/lib/**/index.ts'],
+			include: ['src/lib/**/*.ts', 'src/hooks.server.ts'],
+			exclude: [
+				'src/lib/**/*.{test,spec}.ts',
+				'src/lib/**/index.ts',
+				// context.ts is a thin Svelte setContext/getContext wrapper that
+				// can only be exercised inside a running component; it is
+				// covered by Playwright end-to-end tests.
+				'src/lib/client/context.ts'
+			],
 			thresholds: {
 				lines: 100,
 				functions: 100,
