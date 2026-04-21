@@ -6,20 +6,20 @@
 
 ## 2. Multiplayer room backend
 
-- [ ] 2.1 Implement in-memory room lifecycle management for public and private rooms with waiting, playing, and finished states
-- [ ] 2.2 Implement room creation and direct-link join flows with enforcement of the two-player room limit
-- [ ] 2.3 Implement public lobby discovery so only eligible public waiting rooms are listed as joinable
-- [ ] 2.4 Implement Join Random Room assignment for eligible public waiting rooms and no-availability handling
-- [ ] 2.5 Implement server-authoritative real-time synchronization for room presence, guesses, round progress, and end-state updates
+- [x] 2.1 Implement in-memory room lifecycle management for public and private rooms with waiting, playing, and finished states
+- [x] 2.2 Implement room creation and direct-link join flows with enforcement of the two-player room limit
+- [x] 2.3 Implement public lobby discovery so only eligible public waiting rooms are listed as joinable
+- [x] 2.4 Implement Join Random Room assignment for eligible public waiting rooms and no-availability handling
+- [x] 2.5 Implement server-authoritative real-time synchronization for room presence, guesses, round progress, and end-state updates
 
 ## 3. Word selection and game rules
 
-- [ ] 3.1 Add curated Dutch and English word lists suitable for general hangman play
-- [ ] 3.2 Implement room language selection during room creation and expose the configured language in room and lobby data
-- [ ] 3.3 Implement round generation from the configured language word list with filtering against invalid or unsuitable entries
-- [ ] 3.4 Implement shared guess processing, wrong-attempt tracking, win/loss detection, and duplicate-guess handling for a room
-- [ ] 3.5 Implement rematch behavior so a room can start a new round while preserving the selected language
-- [ ] 3.6 Enforce alternating turns so only the active player can submit the next guess and the turn passes after each valid guess
+- [x] 3.1 Add curated Dutch and English word lists suitable for general hangman play
+- [x] 3.2 Implement room language selection during room creation and expose the configured language in room and lobby data
+- [x] 3.3 Implement round generation from the configured language word list with filtering against invalid or unsuitable entries
+- [x] 3.4 Implement shared guess processing, wrong-attempt tracking, win/loss detection, and duplicate-guess handling for a room
+- [x] 3.5 Implement rematch behavior so a room can start a new round while preserving the selected language
+- [x] 3.6 Enforce alternating turns so only the active player can submit the next guess and the turn passes after each valid guess
 
 
 ## 4. Multiplayer user interface

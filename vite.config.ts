@@ -10,7 +10,7 @@ export default defineConfig({
 		setupFiles: ['./src/test-setup.ts'],
 		coverage: {
 			provider: 'v8',
-			include: ['src/lib/**/*.{ts,svelte}'],
+			include: ['src/lib/**/*.{ts,svelte}', 'src/hooks.server.ts'],
 			exclude: ['src/lib/**/*.{test,spec}.ts', 'src/lib/**/index.ts'],
 			thresholds: {
 				lines: 100,
