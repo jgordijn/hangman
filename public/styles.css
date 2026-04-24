@@ -1,0 +1,455 @@
+:root {
+  --sand: #f2d7a1;
+  --sunset: #e88c54;
+  --ink: #2e1b13;
+  --panel: rgba(255, 245, 217, 0.92);
+  --wood: #8b4f2c;
+  --accent: #b53123;
+  --gold: #ffcf5b;
+  --sage: #6f8b63;
+  --sky: linear-gradient(180deg, #9cd4eb 0%, #f7d9a9 55%, #f0ba70 100%);
+  font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.35), transparent 35%),
+    linear-gradient(180deg, rgba(255, 243, 214, 0.95), rgba(239, 196, 126, 0.98));
+}
+
+.shell {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+.shell--room {
+  width: min(1200px, calc(100% - 2rem));
+}
+
+.shell--narrow {
+  width: min(720px, calc(100% - 2rem));
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.hero--compact {
+  text-align: left;
+}
+
+.eyebrow,
+.back-link {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.grid--room {
+  grid-template-columns: minmax(220px, 280px) minmax(280px, 1fr) minmax(280px, 380px);
+  align-items: start;
+}
+
+.panel {
+  background: var(--panel);
+  border: 3px solid rgba(46, 27, 19, 0.18);
+  border-radius: 20px;
+  padding: 1rem;
+  box-shadow: 0 14px 30px rgba(46, 27, 19, 0.15);
+}
+
+.panel--wide {
+  padding: 1.4rem;
+}
+
+.notice-panel {
+  margin-bottom: 1rem;
+  background: rgba(181, 49, 35, 0.1);
+  border: 2px solid rgba(181, 49, 35, 0.2);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+  font-weight: 700;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  border-radius: 999px;
+  border: 2px solid rgba(46, 27, 19, 0.18);
+  padding: 0.75rem 0.95rem;
+  background: white;
+}
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.8rem 1.2rem;
+  background: linear-gradient(180deg, #d24f3f, var(--accent));
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(181, 49, 35, 0.25);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 14px 24px rgba(181, 49, 35, 0.3);
+}
+
+.button--accent {
+  background: linear-gradient(180deg, #ffcf5b, #d49123);
+  color: var(--ink);
+}
+
+.button--ghost {
+  background: linear-gradient(180deg, #fff6de, #f0d093);
+  color: var(--ink);
+}
+
+.room-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.room-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 248, 229, 0.95), rgba(245, 217, 160, 0.95));
+  border: 2px solid rgba(139, 79, 44, 0.25);
+}
+
+.share-link,
+.puzzle,
+.result-banner {
+  font-weight: 800;
+}
+
+.puzzle {
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  letter-spacing: 0.25em;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.58);
+  border-radius: 16px;
+  padding: 0.8rem 1rem;
+}
+
+.result-banner {
+  display: inline-flex;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 207, 91, 0.35);
+}
+
+.guess-summary {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.scene {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 4px solid rgba(46, 27, 19, 0.2);
+  background: var(--sky);
+  box-shadow: inset 0 -80px 0 rgba(139, 79, 44, 0.18);
+}
+
+.gallows {
+  position: absolute;
+  background: var(--wood);
+  transform-origin: top center;
+  animation: rope-sway 4s ease-in-out infinite;
+}
+
+.gallows--post {
+  width: 18px;
+  height: 250px;
+  left: 26%;
+  bottom: 40px;
+}
+
+.gallows--beam {
+  width: 170px;
+  height: 18px;
+  left: 26%;
+  top: 70px;
+}
+
+.gallows--rope {
+  width: 6px;
+  height: 86px;
+  left: calc(26% + 150px);
+  top: 86px;
+  background: #d5b27c;
+}
+
+.outlaw {
+  position: absolute;
+  left: calc(26% + 122px);
+  top: 164px;
+  width: 120px;
+  height: 220px;
+  transform-origin: top center;
+  animation: outlaw-sway 3.5s ease-in-out infinite;
+}
+
+.outlaw__hat,
+.outlaw__head,
+.outlaw__body,
+.outlaw__arm,
+.outlaw__leg {
+  position: absolute;
+  opacity: 0.16;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.outlaw__hat {
+  width: 68px;
+  height: 18px;
+  left: 26px;
+  top: 0;
+  border-radius: 999px 999px 14px 14px;
+  background: #222;
+}
+
+.outlaw__head {
+  width: 46px;
+  height: 46px;
+  left: 37px;
+  top: 18px;
+  border-radius: 50%;
+  background: #f2cf9b;
+  border: 3px solid rgba(46, 27, 19, 0.25);
+}
+
+.outlaw__body {
+  width: 52px;
+  height: 82px;
+  left: 34px;
+  top: 66px;
+  border-radius: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffcf5b 0,
+    #ffcf5b 11px,
+    #222 11px,
+    #222 18px
+  );
+}
+
+.outlaw__arm,
+.outlaw__leg {
+  width: 14px;
+  background: #ffcf5b;
+  transform-origin: top center;
+}
+
+.outlaw__arm {
+  height: 76px;
+  top: 76px;
+  border-radius: 999px;
+}
+
+.outlaw__arm--left {
+  left: 18px;
+  transform: rotate(35deg);
+}
+
+.outlaw__arm--right {
+  right: 18px;
+  transform: rotate(-35deg);
+}
+
+.outlaw__leg {
+  height: 86px;
+  top: 136px;
+  border-radius: 999px;
+}
+
+.outlaw__leg--left {
+  left: 34px;
+  transform: rotate(14deg);
+}
+
+.outlaw__leg--right {
+  right: 34px;
+  transform: rotate(-14deg);
+}
+
+.outlaw--1 .outlaw__hat,
+.outlaw--2 .outlaw__head,
+.outlaw--3 .outlaw__body,
+.outlaw--4 .outlaw__arm--left,
+.outlaw--5 .outlaw__arm--right,
+.outlaw--6 .outlaw__leg--left,
+.outlaw--6 .outlaw__leg--right,
+.outlaw--0 .outlaw__hat {
+  opacity: 1;
+}
+
+.outlaw--0 .outlaw__head,
+.outlaw--0 .outlaw__body,
+.outlaw--0 .outlaw__arm,
+.outlaw--0 .outlaw__leg {
+  opacity: 0.1;
+}
+
+.ambient-dust {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 210, 0.85), transparent 70%);
+  animation: dust-drift 9s linear infinite;
+}
+
+.ambient-dust--left {
+  left: 10%;
+  bottom: 32px;
+}
+
+.ambient-dust--right {
+  right: 8%;
+  bottom: 58px;
+  animation-delay: -4s;
+}
+
+.scene--correct {
+  animation: pulse-success 480ms ease;
+}
+
+.scene--wrong {
+  animation: bump-failure 420ms ease;
+}
+
+.scene--victory .result-banner,
+.scene--defeat .result-banner {
+  animation: result-pop 520ms ease;
+}
+
+.empty-state {
+  margin: 0;
+}
+
+@keyframes dust-drift {
+  0% {
+    transform: translateX(0) translateY(0) scale(0.9);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateX(34px) translateY(-20px) scale(1.1);
+    opacity: 0.32;
+  }
+  100% {
+    transform: translateX(68px) translateY(-8px) scale(0.95);
+    opacity: 0.08;
+  }
+}
+
+@keyframes rope-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes outlaw-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes pulse-success {
+  0% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bump-failure {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes result-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 960px) {
+  .grid--room {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "hangman",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --input-type=module -e \"import('./src/server/index.js').then(({ startConfiguredServer }) => startConfiguredServer())\"",
+    "dev": "node --watch --input-type=module -e \"import('./src/server/index.js').then(({ startConfiguredServer }) => startConfiguredServer())\"",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100"
+  }
+}
