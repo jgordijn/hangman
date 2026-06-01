@@ -116,6 +116,13 @@ class Room {
   removePlayer(playerId) {
     this.players = this.players.filter(p => p.id !== playerId);
   }
+
+  startRound(word) {
+    this.status = 'playing';
+    // Host (players[0]) goes first
+    const hostId = this.players[0].id;
+    this.round = new Round(word, hostId);
+  }
 }
 
 module.exports = {

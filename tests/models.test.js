@@ -170,4 +170,17 @@ test('Room model initialization and player lifecycle', () => {
   room.removePlayer('p2');
   assert.strictEqual(room.players.length, 1);
   assert.strictEqual(room.players[0].id, 'p1');
+
+  // Test startRound
+  room.addPlayer(guest);
+  room.startRound('SECRET');
+  assert.strictEqual(room.status, 'playing');
+  assert.ok(room.round);
+  assert.strictEqual(room.round.word, 'SECRET');
+
+  const pubAfterStart = room.toPublicJSON();
+  assert.strictEqual(pubAfterStart.status, 'playing');
+  assert.ok(pubAfterStart.round);
+  assert.strictEqual(pubAfterStart.round.word, undefined); // Secret word must not leak
 });
+

@@ -88,6 +88,11 @@ function createServerApp() {
 
     targetRoom.addPlayer(player);
 
+    const { getRandomWord } = require('./words.js');
+    if (targetRoom.players.length === 2) {
+      targetRoom.startRound(getRandomWord(targetRoom.language));
+    }
+
     roomManager.notifyRoomChanged(targetRoom.id);
 
     res.status(200).json({
@@ -142,11 +147,81 @@ function createServerApp() {
       return res.status(400).json({ error: 'Room is full' });
     }
 
+    const { getRandomWord } = require('./words.js');
+    if (room.players.length === 2) {
+      room.startRound(getRandomWord(room.language));
+    }
+
     roomManager.notifyRoomChanged(roomId);
 
     res.status(200).json({
       success: true,
       playerId
+    });
+  });
+
+  // Submit letter guess endpoint
+  app.post('/api/rooms/:roomId/guess', (req, res) => {
+    const { roomId } = req.params;
+    const { playerId, letter } = req.body || {};
+
+    if (!playerId || typeof playerId !== 'string' || playerId.trim() === '') {
+      return res.status(400).json({ error: 'Player ID is required' });
+    }
+    if (!letter || typeof letter !== 'string' || letter.trim() === '') {
+      return res.status(400).json({ error: 'Letter is required' });
+    }
+
+    const room = roomManager.getRoom(roomId);
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
+
+    if (room.status !== 'playing' || !room.round) {
+      return res.status(400).json({ error: 'Game is not currently active' });
+    }
+
+    // Find the next player to alternate turns
+    const otherPlayer = room.players.find(p => p.id !== playerId);
+    const nextPlayerId = otherPlayer ? otherPlayer.id : playerId;
+
+    const result = room.round.guess(letter, playerId, nextPlayerId);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error });
+    }
+
+    // Transition room status to finished if the round is won or lost
+    if (room.round.outcome === 'won' || room.round.outcome === 'lost') {
+      room.status = 'finished';
+    }
+
+    roomManager.notifyRoomChanged(roomId);
+
+    res.status(200).json({
+      success: true
+    });
+  });
+
+  // Start rematch endpoint
+  app.post('/api/rooms/:roomId/rematch', (req, res) => {
+    const { roomId } = req.params;
+    const room = roomManager.getRoom(roomId);
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
+
+    if (room.status !== 'finished') {
+      return res.status(400).json({ error: 'Game is not finished' });
+    }
+
+    const { getRandomWord } = require('./words.js');
+    const newWord = getRandomWord(room.language);
+    room.startRound(newWord);
+
+    roomManager.notifyRoomChanged(roomId);
+
+    res.status(200).json({
+      success: true
     });
   });
 
