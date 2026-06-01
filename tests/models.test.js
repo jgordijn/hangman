@@ -104,6 +104,10 @@ test('Round guess processing - winning the game', () => {
   assert.deepStrictEqual(round.puzzle, ['A']);
   // Turn does not alternate once the game is won
   assert.strictEqual(round.activePlayerId, 'p1');
+
+  // Verify toPublicJSON exposes word on win
+  const pub = round.toPublicJSON();
+  assert.strictEqual(pub.word, 'A');
 });
 
 test('Round guess processing - losing the game', () => {

@@ -1,0 +1,613 @@
+/* style.css - Western Comic Art Styling */
+
+:root {
+  --color-wood-dark: #4a3319;
+  --color-wood-light: #6d4c26;
+  --color-sand: #fbf0dc;
+  --color-yellow: #fddb43;
+  --color-accent-red: #d13030;
+  --color-dark: #1b1612;
+  --color-green: #378030;
+  --color-gray: #7a6e65;
+  --font-header: 'Rye', cursive;
+  --font-comic: 'Bangers', cursive;
+  --font-text: 'Montserrat', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #f3dfbc;
+  background-image: radial-gradient(rgba(0,0,0,0.15) 1px, transparent 0),
+                    radial-gradient(rgba(0,0,0,0.15) 1px, transparent 0);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  color: var(--color-dark);
+  font-family: var(--font-text);
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.saloon-app-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* HEADER SIGN */
+.saloon-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.header-sign {
+  display: inline-block;
+  background-color: var(--color-wood-dark);
+  border: 6px solid var(--color-dark);
+  border-radius: 4px;
+  padding: 15px 50px;
+  box-shadow: 0 8px 0 var(--color-dark);
+  position: relative;
+  transform: rotate(-1deg);
+}
+
+.header-sign::before, .header-sign::after {
+  content: '';
+  position: absolute;
+  top: -24px;
+  width: 4px;
+  height: 24px;
+  background-color: var(--color-dark);
+}
+.header-sign::before { left: 40px; }
+.header-sign::after { right: 40px; }
+
+.comic-title {
+  font-family: var(--font-comic);
+  font-size: 3.5rem;
+  letter-spacing: 4px;
+  color: var(--color-yellow);
+  text-shadow: 4px 4px 0 var(--color-accent-red), 6px 6px 0 var(--color-dark);
+  line-height: 1.1;
+}
+
+.sub-sign {
+  font-family: var(--font-header);
+  font-size: 1.2rem;
+  color: #fff;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+/* WESTERN COMIC PANELS */
+.western-panel {
+  background-color: var(--color-sand);
+  border: 4px solid var(--color-dark);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 6px 6px 0 var(--color-dark);
+  position: relative;
+  transition: transform 0.15s ease;
+}
+
+.panel-title {
+  font-family: var(--font-header);
+  font-size: 1.5rem;
+  color: var(--color-wood-dark);
+  margin-bottom: 20px;
+  border-bottom: 4px solid var(--color-dark);
+  padding-bottom: 8px;
+  text-transform: uppercase;
+}
+
+/* LOBBY SCREEN GRID */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 30px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FORMS */
+.western-form .form-group {
+  margin-bottom: 20px;
+}
+
+.western-form label {
+  display: block;
+  font-family: var(--font-header);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+  color: var(--color-wood-dark);
+}
+
+.western-form input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  border: 3px solid var(--color-dark);
+  border-radius: 4px;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: bold;
+  background-color: #fff;
+}
+
+.western-form input[type="text"]:focus {
+  outline: none;
+  background-color: #fffef2;
+  border-color: var(--color-wood-light);
+}
+
+/* RADIO TOGGLE BOXES */
+.radio-toggle {
+  display: flex;
+  border: 3px solid var(--color-dark);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.radio-toggle input[type="radio"] {
+  display: none;
+}
+
+.radio-toggle label {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  background-color: #f1e4cf;
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 0;
+  transition: background-color 0.1s ease;
+}
+
+.radio-toggle label:not(:last-child) {
+  border-right: 3px solid var(--color-dark);
+}
+
+.radio-toggle input[type="radio"]:checked + label {
+  background-color: var(--color-yellow);
+  color: var(--color-dark);
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-comic);
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+  padding: 12px 24px;
+  border: 3px solid var(--color-dark);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  text-transform: uppercase;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.btn-large {
+  width: 100%;
+  padding: 16px 24px;
+}
+
+.btn-primary {
+  background-color: var(--color-yellow);
+  color: var(--color-dark);
+  box-shadow: 0 4px 0 var(--color-dark);
+}
+
+.btn-secondary {
+  background-color: #fff;
+  color: var(--color-dark);
+  box-shadow: 0 4px 0 var(--color-dark);
+}
+
+.btn-cancel {
+  background-color: var(--color-accent-red);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-dark);
+}
+
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.divider-or {
+  text-align: center;
+  margin: 15px 0;
+  font-family: var(--font-header);
+  color: var(--color-wood-light);
+  position: relative;
+}
+
+.divider-or::before, .divider-or::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40%;
+  height: 2px;
+  background-color: var(--color-dark);
+}
+.divider-or::before { left: 0; }
+.divider-or::after { right: 0; }
+
+/* REFRESH BAR & ROOM CARDS */
+.refresh-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ebdcb9;
+  border: 3px solid var(--color-dark);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.btn-refresh {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--color-wood-dark);
+}
+
+.btn-refresh:hover {
+  transform: scale(1.1);
+}
+
+.rooms-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.room-card {
+  background-color: #fff;
+  border: 3px solid var(--color-dark);
+  border-radius: 6px;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 3px 3px 0 var(--color-dark);
+}
+
+.room-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.room-card-title {
+  font-family: var(--font-header);
+  font-size: 1.1rem;
+  color: var(--color-wood-dark);
+}
+
+.room-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 2px solid var(--color-dark);
+  border-radius: 4px;
+  background-color: var(--color-sand);
+}
+
+.badge-nl { background-color: #e59a5d; }
+.badge-en { background-color: #72afdd; }
+.badge-waiting { background-color: var(--color-yellow); }
+
+.no-rooms-message {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--color-gray);
+}
+.no-rooms-message .sub-text {
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+/* GAMEPLAY VIEW GRID */
+.game-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+@media (max-width: 850px) {
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table-header-info {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.table-badge {
+  font-family: var(--font-header);
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border: 2px solid var(--color-dark);
+  border-radius: 4px;
+  color: #fff;
+}
+.code-badge { background-color: var(--color-wood-dark); }
+.lang-badge { background-color: var(--color-wood-light); }
+.vis-badge { background-color: var(--color-gray); }
+
+/* SVG CONTAINER */
+.hangman-scene-container {
+  aspect-ratio: 1;
+  background-color: #dfceab;
+  border: 3px solid var(--color-dark);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+#hangman-svg {
+  display: block;
+}
+
+/* KEYBOARD */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.key-btn {
+  font-family: var(--font-comic);
+  font-size: 1.4rem;
+  padding: 8px;
+  border: 2px solid var(--color-dark);
+  border-radius: 4px;
+  background-color: #fff;
+  color: var(--color-dark);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--color-dark);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.key-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.key-btn:disabled {
+  background-color: #d8ccd3;
+  color: #8c8287;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.key-btn.correct {
+  background-color: var(--color-green);
+  color: #fff;
+  box-shadow: none;
+}
+
+.key-btn.incorrect {
+  background-color: var(--color-accent-red);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* SECRET PUZZLE BOARD */
+.puzzle-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+  padding: 15px;
+  background-color: #f7ebcf;
+  border: 3px dashed var(--color-wood-light);
+  border-radius: 6px;
+}
+
+.puzzle-letter-blank {
+  width: 36px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-comic);
+  font-size: 2.2rem;
+  border-bottom: 5px solid var(--color-dark);
+}
+
+.puzzle-letter-blank.revealed {
+  color: var(--color-wood-dark);
+  animation: bounce 0.15s ease-out;
+}
+
+/* TURN BOX */
+.turn-indicator-box {
+  background-color: var(--color-wood-dark);
+  border: 3px solid var(--color-dark);
+  border-radius: 4px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 3px 3px 0 var(--color-dark);
+}
+
+.turn-message {
+  font-family: var(--font-comic);
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+  color: var(--color-yellow);
+}
+
+/* PLAYERS BADGES LIST */
+.players-badge-list, .sidebar-players-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.player-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 2px solid var(--color-dark);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background-color: #fff;
+}
+
+.player-badge.active-turn {
+  background-color: var(--color-yellow);
+  border-color: var(--color-accent-red);
+  animation: pulse 1s infinite alternate;
+}
+
+.role-tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background-color: var(--color-sand);
+  border: 1px solid var(--color-dark);
+}
+
+/* WAITING STATE SPECIFIC */
+.copy-input-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.copy-input-group input {
+  flex: 1;
+  padding: 8px;
+  border: 2px solid var(--color-dark);
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.share-link-box label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-wood-dark);
+}
+
+/* FINISHED STATE RESULT BANNER */
+.result-banner {
+  font-family: var(--font-comic);
+  font-size: 2.8rem;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 10px;
+  border: 4px solid var(--color-dark);
+  border-radius: 6px;
+  margin-bottom: 15px;
+  transform: rotate(-1.5deg);
+  box-shadow: 4px 4px 0 var(--color-dark);
+}
+
+.result-banner.win {
+  background-color: var(--color-green);
+  color: #fff;
+}
+
+.result-banner.lose {
+  background-color: var(--color-accent-red);
+  color: #fff;
+}
+
+.word-reveal {
+  text-align: center;
+  font-size: 1.1rem;
+  margin-bottom: 25px;
+}
+
+.round-end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* HELPERS */
+.hidden {
+  display: none !important;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--color-dark);
+  color: #fff;
+  padding: 12px 24px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  font-weight: 700;
+  z-index: 999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ANIMATIONS */
+@keyframes bounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.03); }
+}
+
+.animate-pulse {
+  animation: pulse 1s infinite alternate;
+}
+
+/* AMBIENT SWAY FOR THE GALLOWS */
+@keyframes sway {
+  0% { transform: rotate(-0.5deg); }
+  100% { transform: rotate(0.5deg); }
+}
+
+#rope-outlaw-sway-group {
+  transform-origin: 250px 74px;
+  animation: sway 3.5s ease-in-out infinite alternate;
+}

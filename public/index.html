@@ -2,9 +2,294 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Western Hangman Saloon</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Comic font load -->
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bangers&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <h1>Welcome to the Western Hangman Saloon!</h1>
+  <div class="saloon-app-container">
+    
+    <!-- HEADER -->
+    <header class="saloon-header">
+      <div class="header-sign">
+        <h1 class="comic-title">WANTED</h1>
+        <h2 class="sub-sign">THE HANGMAN SALOON</h2>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION SYSTEM -->
+    <div id="toast-notification" class="toast hidden"></div>
+
+    <!-- MAIN VIEWS -->
+    <main class="saloon-main-content">
+      
+      <!-- LOBBY SCREEN -->
+      <section id="screen-lobby" class="screen-view">
+        <div class="lobby-grid">
+          
+          <!-- LEFT: CREATE ROOM PANEL -->
+          <div class="western-panel create-panel">
+            <h3 class="panel-title">Set Up A Table</h3>
+            <form id="create-room-form" class="western-form">
+              <div class="form-group">
+                <label for="input-host-name">Your Name</label>
+                <input type="text" id="input-host-name" placeholder="e.g. Wyatt Earp" required maxlength="15">
+              </div>
+              
+              <div class="form-group">
+                <label>Language</label>
+                <div class="radio-toggle">
+                  <input type="radio" id="lang-en" name="room-language" value="en" checked>
+                  <label for="lang-en">English</label>
+                  <input type="radio" id="lang-nl" name="room-language" value="nl">
+                  <label for="lang-nl">Nederlands</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Visibility</label>
+                <div class="radio-toggle">
+                  <input type="radio" id="vis-public" name="room-visibility" value="public" checked>
+                  <label for="vis-public">Public</label>
+                  <input type="radio" id="vis-private" name="room-visibility" value="private">
+                  <label for="vis-private">Private</label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-large felt-button">
+                <span>CREATE TABLE</span>
+              </button>
+            </form>
+
+            <div class="divider-or"><span>OR</span></div>
+
+            <button id="btn-join-random" class="btn btn-secondary btn-large felt-button">
+              <span>JOIN RANDOM TABLE</span>
+            </button>
+          </div>
+
+          <!-- RIGHT: PUBLIC TABLES LIST -->
+          <div class="western-panel lobby-panel">
+            <h3 class="panel-title">Active Tables</h3>
+            <div id="lobby-refresh-bar" class="refresh-bar">
+              <span class="saloon-status">Looking around the saloon...</span>
+              <button id="btn-refresh-lobby" class="btn-refresh">↻</button>
+            </div>
+            
+            <div id="lobby-rooms-list" class="rooms-list-container">
+              <!-- Dynamically populated room cards -->
+              <div class="no-rooms-message">
+                <p>The saloon is quiet... No active tables right now.</p>
+                <p class="sub-text">Create one above to start a game!</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- JOIN DIRECT LINK ENTRY MODAL / SCREEN -->
+      <section id="screen-direct-join" class="screen-view hidden">
+        <div class="western-panel join-modal-panel">
+          <h3 class="panel-title">Enter The Saloon</h3>
+          <p class="join-info-text">You've been invited to join a game table!</p>
+          <form id="direct-join-form" class="western-form">
+            <div class="form-group">
+              <label for="input-guest-name">Enter Your Name</label>
+              <input type="text" id="input-guest-name" placeholder="e.g. Billy the Kid" required maxlength="15">
+            </div>
+            <div class="join-modal-actions">
+              <button type="submit" class="btn btn-primary felt-button">
+                <span>JOIN TABLE</span>
+              </button>
+              <button type="button" id="btn-cancel-direct-join" class="btn btn-cancel felt-button">
+                <span>LEAVE SALOON</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY SCREEN -->
+      <section id="screen-game" class="screen-view hidden">
+        <div class="game-grid">
+          
+          <!-- LEFT: GAME BOARD / SVG SCENE -->
+          <div class="western-panel board-panel">
+            <div class="table-header-info">
+              <span id="label-table-code" class="table-badge code-badge">Table: ------</span>
+              <span id="label-table-lang" class="table-badge lang-badge">Language: EN</span>
+              <span id="label-table-vis" class="table-badge vis-badge">Public</span>
+            </div>
+
+            <!-- THE HANGMAN SVG GRAPHICS -->
+            <div class="hangman-scene-container">
+              <svg id="hangman-svg" viewBox="0 0 400 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- AMBIENT SWAY GROUP FOR THE BEAM AND GALLOWS -->
+                <g id="gallows-group">
+                  <!-- Ground/base -->
+                  <path d="M 40 380 Q 200 370 360 380 L 360 390 L 40 390 Z" fill="#4a3319" stroke="#2c1a0c" stroke-width="4" />
+                  <!-- Gallows structure -->
+                  <rect x="80" y="50" width="24" height="330" fill="#6d4c26" stroke="#2c1a0c" stroke-width="4" rx="2" />
+                  <rect x="80" y="50" width="200" height="24" fill="#6d4c26" stroke="#2c1a0c" stroke-width="4" rx="2" id="top-beam" />
+                  <!-- Support beam diagonal -->
+                  <line x1="104" y1="130" x2="160" y2="74" stroke="#6d4c26" stroke-width="12" stroke-linecap="round" />
+                  <line x1="104" y1="130" x2="160" y2="74" stroke="#2c1a0c" stroke-width="4" stroke-linecap="round" />
+                  
+                  <!-- SWAYING ROPE AND OUTLAW -->
+                  <g id="rope-outlaw-sway-group">
+                    <!-- Rope segment hanging down -->
+                    <line x1="250" y1="74" x2="250" y2="150" stroke="#b08d57" stroke-width="8" stroke-linecap="round" stroke-dasharray="10 2" />
+                    <!-- Noose loop -->
+                    <circle cx="250" cy="158" r="12" fill="none" stroke="#b08d57" stroke-width="8" />
+
+                    <!-- OUTLAW PARTS (conditional on wrongAttempts count) -->
+                    <!-- 1. Head (Prison stripes hat / collar) -->
+                    <g id="outlaw-head" class="outlaw-part hidden">
+                      <circle cx="250" cy="190" r="22" fill="#ffd59a" stroke="#2c1a0c" stroke-width="3" />
+                      <!-- Eyes -->
+                      <circle cx="242" cy="186" r="3" fill="#2c1a0c" />
+                      <circle cx="258" cy="186" r="3" fill="#2c1a0c" />
+                      <!-- Mustache / mouth -->
+                      <path d="M 235 196 Q 250 196 265 196" stroke="#4a1a0c" stroke-width="4" stroke-linecap="round" fill="none" />
+                      <path d="M 238 201 Q 250 208 262 201" stroke="#2c1a0c" stroke-width="2" fill="none" />
+                      <!-- Striped prison hat -->
+                      <path d="M 226 178 C 226 150, 274 150, 274 178 Z" fill="#fddb43" stroke="#2c1a0c" stroke-width="3" />
+                      <path d="M 235 156 L 243 178 M 250 152 L 250 178 M 265 156 L 257 178" stroke="#2c1a0c" stroke-width="3" />
+                    </g>
+
+                    <!-- 2. Torso (Yellow striped shirt) -->
+                    <g id="outlaw-torso" class="outlaw-part hidden">
+                      <rect x="228" y="212" width="44" height="70" fill="#fddb43" stroke="#2c1a0c" stroke-width="3" rx="4" />
+                      <!-- Stripes -->
+                      <line x1="228" y1="228" x2="272" y2="228" stroke="#2c1a0c" stroke-width="6" />
+                      <line x1="228" y1="248" x2="272" y2="248" stroke="#2c1a0c" stroke-width="6" />
+                      <line x1="228" y1="268" x2="272" y2="268" stroke="#2c1a0c" stroke-width="6" />
+                    </g>
+
+                    <!-- 3. Left Arm -->
+                    <g id="outlaw-left-arm" class="outlaw-part hidden">
+                      <path d="M 228 222 Q 200 240 210 260" stroke="#fddb43" stroke-width="12" stroke-linecap="round" fill="none" />
+                      <path d="M 228 222 Q 200 240 210 260" stroke="#2c1a0c" stroke-width="3" stroke-linecap="round" fill="none" />
+                      <line x1="199" y1="236" x2="204" y2="248" stroke="#2c1a0c" stroke-width="3" />
+                    </g>
+
+                    <!-- 4. Right Arm -->
+                    <g id="outlaw-right-arm" class="outlaw-part hidden">
+                      <path d="M 272 222 Q 300 240 290 260" stroke="#fddb43" stroke-width="12" stroke-linecap="round" fill="none" />
+                      <path d="M 272 222 Q 300 240 290 260" stroke="#2c1a0c" stroke-width="3" stroke-linecap="round" fill="none" />
+                      <line x1="301" y1="236" x2="296" y2="248" stroke="#2c1a0c" stroke-width="3" />
+                    </g>
+
+                    <!-- 5. Left Leg -->
+                    <g id="outlaw-left-leg" class="outlaw-part hidden">
+                      <rect x="230" y="282" width="16" height="60" fill="#fddb43" stroke="#2c1a0c" stroke-width="3" rx="2" />
+                      <line x1="230" y1="300" x2="246" y2="300" stroke="#2c1a0c" stroke-width="4" />
+                      <line x1="230" y1="320" x2="246" y2="320" stroke="#2c1a0c" stroke-width="4" />
+                      <!-- Boot -->
+                      <path d="M 230 342 L 218 348 L 218 354 L 246 354 L 246 342 Z" fill="#4a3319" stroke="#2c1a0c" stroke-width="2" />
+                    </g>
+
+                    <!-- 6. Right Leg -->
+                    <g id="outlaw-right-leg" class="outlaw-part hidden">
+                      <rect x="254" y="282" width="16" height="60" fill="#fddb43" stroke="#2c1a0c" stroke-width="3" rx="2" />
+                      <line x1="254" y1="300" x2="270" y2="300" stroke="#2c1a0c" stroke-width="4" />
+                      <line x1="254" y1="320" x2="270" y2="320" stroke="#2c1a0c" stroke-width="4" />
+                      <!-- Boot -->
+                      <path d="M 254 342 L 266 348 L 266 354 L 238 354 L 238 342 Z" fill="#4a3319" stroke="#2c1a0c" stroke-width="2" />
+                    </g>
+                  </g>
+                </g>
+                
+                <!-- Foreground scene props (cactus/dust effect) -->
+                <g id="cactus-decor">
+                  <path d="M 330 380 L 330 330 Q 330 320 320 320 L 315 320 M 330 345 L 345 345 Q 350 345 350 335 L 350 325" fill="none" stroke="#2e5c1e" stroke-width="12" stroke-linecap="round" />
+                  <path d="M 330 380 L 330 330 Q 330 320 320 320 L 315 320 M 330 345 L 345 345 Q 350 345 350 335 L 350 325" fill="none" stroke="#1b3b0f" stroke-width="4" stroke-linecap="round" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- RIGHT: STATUS & KEYBOARD / CHAT -->
+          <div class="right-game-panel">
+            
+            <!-- PLAYERS LIST & LINK SHARING (WAITING STATE) -->
+            <div id="panel-waiting-room" class="western-panel waiting-panel">
+              <h3 class="panel-title">Waiting Room</h3>
+              <div class="waiting-details">
+                <p class="waiting-message animate-pulse">Waiting for another partner to ride with...</p>
+                <div class="share-link-box">
+                  <label for="input-share-url">Share direct invite link:</label>
+                  <div class="copy-input-group">
+                    <input type="text" id="input-share-url" readonly value="">
+                    <button id="btn-copy-link" class="btn btn-secondary">Copy</button>
+                  </div>
+                </div>
+                
+                <h4 class="sub-title">Players at table:</h4>
+                <ul id="list-table-players" class="players-badge-list">
+                  <!-- Dynamically populated player badges -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- CONTROLS & LETTERS (PLAYING STATE) -->
+            <div id="panel-active-game" class="western-panel active-game-panel hidden">
+              
+              <!-- STATUS HEADLINE -->
+              <div class="turn-indicator-box">
+                <h3 id="label-turn-message" class="turn-message">Alice's Turn</h3>
+              </div>
+
+              <!-- THE SECRET PUZZLE BOARD -->
+              <div id="board-puzzle-display" class="puzzle-board">
+                <!-- Dynamically populated letter blanks -->
+              </div>
+
+              <!-- THE ONDEMAND KEYBOARD -->
+              <div class="keyboard-container">
+                <div id="keyboard-grid" class="keyboard">
+                  <!-- Dynamically populated A-Z button keyboard -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- END OF ROUND PANEL (FINISHED STATE) -->
+            <div id="panel-round-end" class="western-panel round-end-panel hidden">
+              <div class="game-result-container">
+                <h2 id="label-game-outcome" class="result-banner win">OUTLAW CAPTURED!</h2>
+                <p id="label-game-word-reveal" class="word-reveal">The word was: <strong>OUTLAW</strong></p>
+                
+                <div class="round-end-actions">
+                  <button id="btn-trigger-rematch" class="btn btn-primary btn-large felt-button">
+                    <span>PLAY AGAIN</span>
+                  </button>
+                  <button id="btn-leave-table" class="btn btn-cancel btn-large felt-button">
+                    <span>LEAVE TABLE</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FIXED SIDEBAR FOR CURRENT ACTIVE PLAYERS -->
+            <div id="panel-active-players" class="western-panel players-sidebar hidden">
+              <h4 class="panel-sub-title">Players</h4>
+              <ul id="list-game-players" class="sidebar-players-list">
+                <!-- Host & Guest -->
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

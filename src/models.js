@@ -34,7 +34,8 @@ class Round {
       maxWrongAttempts: this.maxWrongAttempts,
       activePlayerId: this.activePlayerId,
       puzzle: this.puzzle,
-      outcome: this.outcome
+      outcome: this.outcome,
+      word: this.outcome !== 'playing' ? this.word : undefined
     };
   }
 
