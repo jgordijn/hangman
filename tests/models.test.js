@@ -9,7 +9,14 @@ test('Player model initialization', () => {
   assert.strictEqual(player.id, 'p1');
   assert.strictEqual(player.name, 'Alice');
   assert.strictEqual(player.role, 'host');
+  
+  // Test toPublicJSON
+  const pub = player.toPublicJSON();
+  assert.strictEqual(pub.id, 'p1');
+  assert.strictEqual(pub.name, 'Alice');
+  assert.strictEqual(pub.role, 'host');
 });
+
 
 test('Round model initialization', () => {
   const { Round } = require('../src/models.js');
@@ -21,7 +28,18 @@ test('Round model initialization', () => {
   assert.strictEqual(round.wrongAttempts, 0);
   assert.strictEqual(round.maxWrongAttempts, 6);
   assert.strictEqual(round.outcome, 'playing');
+  
+  // Test toPublicJSON
+  const pub = round.toPublicJSON();
+  assert.deepStrictEqual(pub.puzzle, ['_', '_', '_', '_', '_', '_', '_']);
+  assert.deepStrictEqual(pub.guessedLetters, []);
+  assert.strictEqual(pub.wrongAttempts, 0);
+  assert.strictEqual(pub.maxWrongAttempts, 6);
+  assert.strictEqual(pub.outcome, 'playing');
+  assert.strictEqual(pub.activePlayerId, 'p1');
+  assert.strictEqual(pub.word, undefined); // Secret word must not leak
 });
+
 
 test('Round guess processing - correct guess', () => {
   const { Round } = require('../src/models.js');
@@ -125,6 +143,16 @@ test('Room model initialization and player lifecycle', () => {
   assert.strictEqual(room.status, 'waiting');
   assert.strictEqual(room.players.length, 1);
   assert.strictEqual(room.players[0].name, 'Alice');
+  
+  // Test toPublicJSON
+  const pub = room.toPublicJSON();
+  assert.strictEqual(pub.id, 'r123');
+  assert.strictEqual(pub.visibility, 'public');
+  assert.strictEqual(pub.language, 'en');
+  assert.strictEqual(pub.status, 'waiting');
+  assert.strictEqual(pub.players.length, 1);
+  assert.strictEqual(pub.players[0].name, 'Alice');
+  assert.strictEqual(pub.round, null);
   
   // Add second player
   const guest = new Player('p2', 'Bob', 'guest');

@@ -6,6 +6,14 @@ class Player {
     this.name = name;
     this.role = role;
   }
+
+  toPublicJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      role: this.role
+    };
+  }
 }
 
 class Round {
@@ -17,6 +25,17 @@ class Round {
     this.maxWrongAttempts = 6;
     this.outcome = 'playing';
     this.puzzle = new Array(this.word.length).fill('_');
+  }
+
+  toPublicJSON() {
+    return {
+      guessedLetters: this.guessedLetters,
+      wrongAttempts: this.wrongAttempts,
+      maxWrongAttempts: this.maxWrongAttempts,
+      activePlayerId: this.activePlayerId,
+      puzzle: this.puzzle,
+      outcome: this.outcome
+    };
   }
 
   guess(letter, playerId, nextPlayerId) {
@@ -73,6 +92,17 @@ class Room {
     this.status = 'waiting';
     this.players = [hostPlayer];
     this.round = null;
+  }
+
+  toPublicJSON() {
+    return {
+      id: this.id,
+      visibility: this.visibility,
+      language: this.language,
+      status: this.status,
+      players: this.players.map(p => p.toPublicJSON()),
+      round: this.round ? this.round.toPublicJSON() : null
+    };
   }
 
   addPlayer(player) {
