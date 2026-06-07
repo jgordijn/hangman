@@ -14,7 +14,7 @@
     "dev:client": "vite --config client/vite.config.ts",
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build --config client/vite.config.ts",
-    "build:server": "esbuild server/src/index.ts --bundle --platform=node --format=esm --packages=external --outfile=server/dist/index.js",
+    "build:server": "esbuild server/src/index.ts --bundle --platform=node --format=esm --external:express --external:ws --outfile=server/dist/index.js",
     "start": "node server/dist/index.js",
     "test": "vitest run",
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit"

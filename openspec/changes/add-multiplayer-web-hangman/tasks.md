@@ -24,24 +24,24 @@
 
 ## 4. Multiplayer user interface
 
-- [ ] 4.1 Build the main lobby screen with public room listing, Create Room, Join Room by link, and Join Random Room actions
-- [ ] 4.2 Build the room-creation flow with visibility and language selection before a room becomes joinable
-- [ ] 4.3 Build the waiting-room experience showing join status, room link sharing, and transition into gameplay when the second player joins
-- [ ] 4.4 Build the active gameplay screen with shared puzzle state, guessed letters, wrong-attempt progress, and synchronized status messaging
-- [ ] 4.5 Build the round-end and rematch flow so players can replay without leaving the room
-- [ ] 4.6 Add a leave-table action so a player can return to the saloon from an active or waiting table
+- [x] 4.1 Build the main lobby screen with public room listing, Create Room, Join Room by link, and Join Random Room actions
+- [x] 4.2 Build the room-creation flow with visibility and language selection before a room becomes joinable
+- [x] 4.3 Build the waiting-room experience showing join status, room link sharing, and transition into gameplay when the second player joins
+- [x] 4.4 Build the active gameplay screen with shared puzzle state, guessed letters, wrong-attempt progress, and synchronized status messaging
+- [x] 4.5 Build the round-end and rematch flow so players can replay without leaving the room
+- [x] 4.6 Add a leave-table action so a player can return to the saloon from an active or waiting table
 
 
 ## 5. Western comic presentation and animation
 
-- [ ] 5.1 Create the western comic-inspired visual system for typography, color, panels, buttons, and themed room cards
-- [ ] 5.2 Implement the illustrated hangman scene with subtle ambient motion such as swaying beams, ropes, signs, or dust effects
-- [ ] 5.3 Add animated feedback for correct guesses, wrong guesses, lobby interactions, and win/loss result states
-- [ ] 5.4 Restyle the hanging character as a Dalton-inspired western-comic outlaw while keeping the scene readable during animation
+- [x] 5.1 Create the western comic-inspired visual system for typography, color, panels, buttons, and themed room cards
+- [x] 5.2 Implement the illustrated hangman scene with subtle ambient motion such as swaying beams, ropes, signs, or dust effects
+- [x] 5.3 Add animated feedback for correct guesses, wrong guesses, lobby interactions, and win/loss result states
+- [x] 5.4 Restyle the hanging character as a Dalton-inspired western-comic outlaw while keeping the scene readable during animation
 
 
 ## 6. Deployment and validation
 
-- [ ] 6.1 Package the application so the same build can run on a laptop for demos and on a hosted server for remote access
-- [ ] 6.2 Verify shareable room links work correctly in both local-network and hosted deployment configurations
-- [ ] 6.3 Validate the end-to-end flows for public rooms, private rooms, random join, bilingual play, and rematch behavior
+- [x] 6.1 Package the application so the same build can run on a laptop for demos and on a hosted server for remote access
+- [x] 6.2 Verify shareable room links work correctly in both local-network and hosted deployment configurations
+- [x] 6.3 Validate the end-to-end flows for public rooms, private rooms, random join, bilingual play, and rematch behavior
