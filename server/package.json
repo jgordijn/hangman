@@ -1,0 +1,12 @@
+{
+  "name": "@hangman/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@hangman/shared": "*",
+    "express": "^4.19.2",
+    "ws": "^8.16.0"
+  }
+}
