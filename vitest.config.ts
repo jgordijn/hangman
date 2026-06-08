@@ -12,6 +12,7 @@ export default defineConfig({
         "src/server/main.ts",
         "src/client/main.ts",
         "src/client/dom.ts",
+        "src/shared/protocol.ts",
         "src/**/*.d.ts",
       ],
       thresholds: {
