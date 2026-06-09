@@ -102,3 +102,26 @@ describe('room lifecycle', () => {
     expect(room.players).toHaveLength(1);
   });
 });
+
+describe('direct-link joins and the two-player limit', () => {
+  it('lets a guest join a private waiting room by id, as from a direct link', () => {
+    const { room } = rooms.createRoom({ visibility: 'private', language: 'nl', playerName: 'A' });
+    const { player } = rooms.joinRoom(room.id, { playerName: 'B' });
+    expect(room.players.map((p) => p.id)).toContain(player.id);
+  });
+
+  it('rejects joining a room that does not exist', () => {
+    expect(() => rooms.joinRoom('ghost', { playerName: 'B' })).toThrow(
+      expect.objectContaining({ code: 'ROOM_NOT_FOUND' })
+    );
+  });
+
+  it('rejects joining a room that already has two players', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    rooms.joinRoom(room.id, { playerName: 'B' });
+    expect(() => rooms.joinRoom(room.id, { playerName: 'C' })).toThrow(
+      expect.objectContaining({ code: 'ROOM_FULL' })
+    );
+    expect(room.players).toHaveLength(2);
+  });
+});

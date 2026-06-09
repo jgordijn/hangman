@@ -9,6 +9,13 @@ import { createRound } from './game.js';
 
 const FALLBACK_PLAYER_NAME = 'Stranger';
 
+export class RoomError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
 function newRoomId() {
   return crypto.randomBytes(4).toString('hex');
 }
@@ -51,6 +58,12 @@ export class RoomManager {
 
   joinRoom(roomId, { playerName }) {
     const room = this.rooms.get(roomId);
+    if (!room) {
+      throw new RoomError('ROOM_NOT_FOUND', 'That room does not exist');
+    }
+    if (room.players.length >= MAX_PLAYERS) {
+      throw new RoomError('ROOM_FULL', 'That room already has two players');
+    }
     const player = newPlayer(playerName);
     room.players.push(player);
     if (room.players.length === MAX_PLAYERS) {
