@@ -79,10 +79,10 @@ function freeOutlaw() {
     </g>`;
 }
 
-export function renderScene(container, round) {
+export function renderScene(container, round, { animatePart = false } = {}) {
   const wrong = round?.wrongGuesses ?? 0;
   const outcome = round?.outcome ?? null;
-  const newest = wrong > 0 ? PART_FOR_WRONG[wrong - 1] : null;
+  const newest = animatePart && wrong > 0 ? PART_FOR_WRONG[wrong - 1] : null;
   const won = outcome === 'won';
   const lost = outcome === 'lost';
 

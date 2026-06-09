@@ -109,10 +109,16 @@ function languageLabel(language) {
   return language === 'nl' ? 'Nederlands' : 'English';
 }
 
+let lastRoomsJson = null;
+
 function renderRoomList(rooms) {
   const list = document.getElementById('room-list');
   const empty = document.getElementById('no-rooms');
   if (!list) return;
+  // Re-render only on change so entrance animations don't replay every poll.
+  const json = JSON.stringify(rooms);
+  if (json === lastRoomsJson) return;
+  lastRoomsJson = json;
   empty.hidden = rooms.length > 0;
   list.innerHTML = rooms
     .map(
@@ -150,6 +156,7 @@ async function joinRoom(roomId) {
 function showLobby() {
   app.innerHTML = lobbyTemplate();
   app.className = 'screen-lobby';
+  lastRoomsJson = null;
 
   const nameInput = document.getElementById('player-name');
   nameInput.addEventListener('input', () => setPlayerName(nameInput.value));
@@ -340,12 +347,13 @@ function connectRoom(session) {
   };
 }
 
-function wordTilesTemplate(round) {
+function wordTilesTemplate(round, prevMasked) {
   return round.maskedWord
-    .map(
-      (letter) =>
-        `<span class="tile ${letter ? 'tile-revealed' : 'tile-hidden'}">${letter ?? ''}</span>`
-    )
+    .map((letter, i) => {
+      const fresh = letter && prevMasked && prevMasked[i] === null;
+      const classes = `tile ${letter ? 'tile-revealed' : 'tile-hidden'}${fresh ? ' tile-new' : ''}`;
+      return `<span class="${classes}">${letter ?? ''}</span>`;
+    })
     .join('');
 }
 
@@ -372,7 +380,7 @@ function waitingTemplate(roomLink) {
   `;
 }
 
-function roomTemplate(room, playerId, roomLink) {
+function roomTemplate(room, playerId, roomLink, diff) {
   const language = languageLabel(room.language);
   const me = room.players.find((p) => p.id === playerId);
   const partner = room.players.find((p) => p.id !== playerId);
@@ -386,12 +394,12 @@ function roomTemplate(room, playerId, roomLink) {
       <button id="leave-room" class="btn btn-secondary btn-leave">Leave table</button>
     </header>
     ${room.status === 'waiting' ? waitingTemplate(roomLink) : ''}
-    <section class="panel scene-panel">
+    <section class="panel scene-panel ${diff.wrongGuess ? 'scene-shake' : ''}">
       <div id="gallows-scene" class="gallows-scene" data-wrong="${room.round?.wrongGuesses ?? 0}"></div>
       <p class="wrong-count">Wrong guesses: ${room.round?.wrongGuesses ?? 0} / ${MAX_WRONG_GUESSES}</p>
     </section>
     <p id="status-line" class="status-line">${statusMessage(room, playerId)}</p>
-    ${room.round ? `<div class="word-row">${wordTilesTemplate(room.round)}</div>` : ''}
+    ${room.round ? `<div class="word-row">${wordTilesTemplate(room.round, diff.prevMasked)}</div>` : ''}
     <div id="keyboard" class="keyboard">${keyboardTemplate(room, playerId)}</div>
     ${room.status === 'finished' ? roundEndTemplate(room) : ''}
   `;
@@ -410,6 +418,24 @@ function roundEndTemplate(room) {
 
 let currentGame = null;
 
+// Compares the previous snapshot of the same round so feedback animations
+// only fire on real changes, not on refreshes or reconnects.
+function diffRound(prevRoom, room) {
+  const sameRound =
+    prevRoom?.id === room.id &&
+    prevRoom.round &&
+    room.round &&
+    prevRoom.round.maskedWord.length === room.round.maskedWord.length &&
+    prevRoom.round.guessedLetters.length <= room.round.guessedLetters.length;
+  if (!sameRound) {
+    return { prevMasked: null, wrongGuess: false };
+  }
+  return {
+    prevMasked: prevRoom.round.maskedWord,
+    wrongGuess: room.round.wrongGuesses > prevRoom.round.wrongGuesses,
+  };
+}
+
 document.addEventListener('keydown', (event) => {
   if (!currentGame || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.target.tagName === 'INPUT') return;
@@ -425,11 +451,14 @@ document.addEventListener('keydown', (event) => {
 });
 
 function renderRoom(room, session, socket) {
+  const diff = diffRound(currentGame?.room, room);
   currentGame = { room, session, socket };
   const roomLink = location.href;
   app.className = `screen-room room-${room.status}`;
-  app.innerHTML = roomTemplate(room, session.playerId, roomLink);
-  renderScene(document.getElementById('gallows-scene'), room.round);
+  app.innerHTML = roomTemplate(room, session.playerId, roomLink, diff);
+  renderScene(document.getElementById('gallows-scene'), room.round, {
+    animatePart: diff.wrongGuess,
+  });
 
   document.getElementById('copy-link')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(roomLink);
