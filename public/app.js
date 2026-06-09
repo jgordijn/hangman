@@ -193,7 +193,64 @@ function showLobby() {
 // --- room creation (task 4.2) ------------------------------------------------
 
 function showCreateRoom() {
-  toast('Opening tables arrives in the next task');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'create-dialog panel';
+  dialog.innerHTML = `
+    <form id="create-form" method="dialog">
+      <h2>Open a new table</h2>
+      <fieldset class="choice-group">
+        <legend>Who can find it?</legend>
+        <label class="choice">
+          <input type="radio" name="visibility" value="public" checked />
+          <span>Public — listed in the saloon</span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="visibility" value="private" />
+          <span>Private — invite by link only</span>
+        </label>
+      </fieldset>
+      <fieldset class="choice-group">
+        <legend>Word language</legend>
+        <label class="choice">
+          <input type="radio" name="language" value="en" checked />
+          <span>English</span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="language" value="nl" />
+          <span>Nederlands</span>
+        </label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" id="create-cancel" class="btn btn-secondary">Never mind</button>
+        <button type="submit" class="btn btn-primary">Open the table</button>
+      </div>
+    </form>
+  `;
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.querySelector('#create-cancel').addEventListener('click', () => dialog.close());
+
+  dialog.querySelector('#create-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const { ok, body } = await api('/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({
+        visibility: form.get('visibility'),
+        language: form.get('language'),
+        playerName: getPlayerName(),
+      }),
+    });
+    dialog.close();
+    if (!ok) {
+      toast(body.message ?? 'Could not open a table');
+      return;
+    }
+    setSession({ roomId: body.room.id, playerId: body.playerId, roomUrl: body.roomUrl });
+    navigate(`/room/${body.room.id}`);
+  });
+
+  dialog.showModal();
 }
 
 // --- room flow (tasks 4.3 / 4.4 / 4.5) ---------------------------------------
