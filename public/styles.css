@@ -485,6 +485,88 @@ input:focus {
   font-size: 1.25rem;
 }
 
+/* --- gallows scene: layout and ambient motion -------------------------------------------------- */
+
+.scene-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+
+/* The whole hanging group (rope, noose, outlaw) sways as one in the wind. */
+.scene-svg .hanging-group {
+  transform: translate(190px, 41px);
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: translate(190px, 41px) rotate(-2.2deg);
+  }
+  to {
+    transform: translate(190px, 41px) rotate(2.2deg);
+  }
+}
+
+.scene-svg .wanted-sign {
+  transform: translate(81px, 76px);
+  animation: sign-swing 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes sign-swing {
+  from {
+    transform: translate(81px, 76px) rotate(-3.5deg);
+  }
+  to {
+    transform: translate(81px, 76px) rotate(3.5deg);
+  }
+}
+
+.scene-svg .tumbleweed {
+  animation: tumble 16s linear infinite;
+}
+
+@keyframes tumble {
+  0% {
+    transform: translate(-20px, 186px) rotate(0deg);
+  }
+  50% {
+    transform: translate(160px, 182px) rotate(540deg);
+  }
+  100% {
+    transform: translate(345px, 186px) rotate(1080deg);
+  }
+}
+
+.scene-svg .dust-1 {
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+.scene-svg .dust-2 {
+  animation: drift 9s ease-in-out infinite alternate-reverse;
+}
+
+.scene-svg .dust-3 {
+  animation: drift 11s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate(26px, -8px);
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-svg * {
+    animation: none !important;
+  }
+}
+
 /* --- toast ------------------------------------------------------------------------------------- */
 
 .toast {

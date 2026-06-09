@@ -35,9 +35,9 @@
 ## 5. Western comic presentation and animation
 
 - [x] 5.1 Create the western comic-inspired visual system for typography, color, panels, buttons, and themed room cards
-- [ ] 5.2 Implement the illustrated hangman scene with subtle ambient motion such as swaying beams, ropes, signs, or dust effects
+- [x] 5.2 Implement the illustrated hangman scene with subtle ambient motion such as swaying beams, ropes, signs, or dust effects
 - [ ] 5.3 Add animated feedback for correct guesses, wrong guesses, lobby interactions, and win/loss result states
-- [ ] 5.4 Restyle the hanging character as a Dalton-inspired western-comic outlaw while keeping the scene readable during animation
+- [x] 5.4 Restyle the hanging character as a Dalton-inspired western-comic outlaw while keeping the scene readable during animation
 
 
 ## 6. Deployment and validation

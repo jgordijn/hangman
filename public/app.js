@@ -1,5 +1,6 @@
 import { extractRoomId, statusMessage, canGuess, letterStates } from '/shared/view.js';
 import { MAX_WRONG_GUESSES } from '/shared/models.js';
+import { renderScene } from '/scene.js';
 
 const app = document.getElementById('app');
 
@@ -428,6 +429,7 @@ function renderRoom(room, session, socket) {
   const roomLink = location.href;
   app.className = `screen-room room-${room.status}`;
   app.innerHTML = roomTemplate(room, session.playerId, roomLink);
+  renderScene(document.getElementById('gallows-scene'), room.round);
 
   document.getElementById('copy-link')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(roomLink);
