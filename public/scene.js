@@ -4,16 +4,28 @@
 
 const PART_FOR_WRONG = ['head', 'torso', 'arm-left', 'arm-right', 'leg-left', 'leg-right'];
 
-function outlawParts(wrong, newest) {
+function outlawParts(wrong, newest, lost = false) {
   const visible = PART_FOR_WRONG.slice(0, wrong);
   const cls = (part) => `outlaw-part${part === newest ? ' part-new' : ''}`;
+  // A lost outlaw gets comic X-ed eyes and a frown.
+  const face = lost
+    ? `
+        <g stroke="#2b1d0e" stroke-width="1.5" stroke-linecap="round">
+          <line x1="-6.3" y1="48.2" x2="-2.7" y2="51.8"/>
+          <line x1="-2.7" y1="48.2" x2="-6.3" y2="51.8"/>
+          <line x1="2.7" y1="48.2" x2="6.3" y2="51.8"/>
+          <line x1="6.3" y1="48.2" x2="2.7" y2="51.8"/>
+        </g>
+        <path d="M -4.5 59.5 Q 0 57 4.5 59.5" fill="none" stroke="#2b1d0e" stroke-width="1.8" stroke-linecap="round"/>`
+    : `
+        <circle cx="-4.5" cy="50" r="1.6" fill="#2b1d0e"/>
+        <circle cx="4.5" cy="50" r="1.6" fill="#2b1d0e"/>
+        <path d="M -5 58 Q 0 61 5 58" fill="none" stroke="#2b1d0e" stroke-width="1.8" stroke-linecap="round"/>`;
   const parts = {
     head: `
       <g class="${cls('head')}">
         <circle cx="0" cy="52" r="13" fill="#f2c98c" stroke="#2b1d0e" stroke-width="2.5"/>
-        <circle cx="-4.5" cy="50" r="1.6" fill="#2b1d0e"/>
-        <circle cx="4.5" cy="50" r="1.6" fill="#2b1d0e"/>
-        <path d="M -5 58 Q 0 61 5 58" fill="none" stroke="#2b1d0e" stroke-width="1.8" stroke-linecap="round"/>
+        ${face}
         <path d="M -8 45 Q 0 41 8 45" fill="none" stroke="#2b1d0e" stroke-width="1.5"/>
         <!-- black outlaw hat -->
         <ellipse cx="0" cy="42" rx="17" ry="4.5" fill="#211709" stroke="#2b1d0e" stroke-width="2"/>
@@ -150,10 +162,23 @@ export function renderScene(container, round, { animatePart = false } = {}) {
     </g>
 
     <!-- the hanging group sways as one so the outlaw stays readable -->
-    <g class="hanging-group ${lost ? 'hanging-drop' : ''}">
+    <g class="hanging-group">
+      ${
+        lost
+          ? `
+      <!-- the rope stays tied to the beam: it stretches while the body drops -->
+      <g class="rope-drop"><line x1="0" y1="0" x2="0" y2="47" stroke="#8a6230" stroke-width="4"/></g>
+      <g transform="translate(0 13)">
+        <g class="body-drop">
+          <ellipse cx="0" cy="38" rx="7" ry="6" fill="none" stroke="#8a6230" stroke-width="4"/>
+          <g class="outlaw">${outlawParts(wrong, newest, true)}</g>
+        </g>
+      </g>`
+          : `
       <line x1="0" y1="0" x2="0" y2="34" stroke="#8a6230" stroke-width="4"/>
       <ellipse cx="0" cy="38" rx="7" ry="6" fill="none" stroke="#8a6230" stroke-width="4"/>
-      ${won ? '' : `<g class="outlaw">${outlawParts(wrong, newest)}</g>`}
+      ${won ? '' : `<g class="outlaw">${outlawParts(wrong, newest)}</g>`}`
+      }
     </g>
 
     ${won ? freeOutlaw() : ''}

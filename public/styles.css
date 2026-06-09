@@ -623,34 +623,31 @@ input:focus {
   }
 }
 
-/* Loss: the trapdoor drops before the sway resumes. */
-.scene-svg .hanging-drop {
-  animation:
-    trapdoor 0.7s cubic-bezier(0.6, 0, 0.8, 0.6) forwards,
-    sway-low 4.5s ease-in-out 0.7s infinite alternate;
+/* Loss: the body drops while the rope, still tied to the beam, stretches. */
+.scene-svg .rope-drop {
+  transform-origin: 0 0;
+  animation: rope-stretch 0.55s cubic-bezier(0.6, 0, 0.8, 0.9);
 }
 
-@keyframes trapdoor {
-  0% {
-    transform: translate(190px, 41px);
-  }
-  60% {
-    transform: translate(190px, 56px);
-  }
-  80% {
-    transform: translate(190px, 52px);
-  }
-  100% {
-    transform: translate(190px, 54px);
-  }
-}
-
-@keyframes sway-low {
+@keyframes rope-stretch {
   from {
-    transform: translate(190px, 54px) rotate(-1.6deg);
+    transform: scaleY(0.72);
   }
   to {
-    transform: translate(190px, 54px) rotate(1.6deg);
+    transform: scaleY(1);
+  }
+}
+
+.scene-svg .body-drop {
+  animation: body-drop 0.55s cubic-bezier(0.6, 0, 0.8, 0.9);
+}
+
+@keyframes body-drop {
+  from {
+    transform: translateY(-13px);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 
