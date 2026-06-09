@@ -27,3 +27,53 @@ describe('getWordList', () => {
     expect(() => getWordList('fr')).toThrow(/language/i);
   });
 });
+
+describe('word filtering', () => {
+  it('accepts clean lowercase words of playable length', async () => {
+    const { isPlayableWord } = await import('../server/words.js');
+    expect(isPlayableWord('cactus')).toBe(true);
+  });
+
+  it('rejects malformed or unsuitable entries', async () => {
+    const { isPlayableWord } = await import('../server/words.js');
+    expect(isPlayableWord('')).toBe(false);
+    expect(isPlayableWord('   ')).toBe(false);
+    expect(isPlayableWord('two words')).toBe(false);
+    expect(isPlayableWord('hyphen-ated')).toBe(false);
+    expect(isPlayableWord('café')).toBe(false);
+    expect(isPlayableWord('UPPER')).toBe(false);
+    expect(isPlayableWord('abc')).toBe(false);
+    expect(isPlayableWord('a'.repeat(13))).toBe(false);
+    expect(isPlayableWord(42)).toBe(false);
+  });
+});
+
+describe('round word picking', () => {
+  it('picks a word from the configured language list', async () => {
+    const { createWordPicker } = await import('../server/words.js');
+    const pickWord = createWordPicker({ random: () => 0 });
+    expect(getWordList('nl')).toContain(pickWord('nl'));
+    expect(getWordList('en')).toContain(pickWord('en'));
+  });
+
+  it('never picks entries that fail the playability filter', async () => {
+    const { createWordPicker } = await import('../server/words.js');
+    const pickWord = createWordPicker({
+      lists: { en: ['BAD', '', 'two words', 'saloon'] },
+      random: () => 0,
+    });
+    expect(pickWord('en')).toBe('saloon');
+  });
+
+  it('spreads picks across the list using the injected randomness', async () => {
+    const { createWordPicker } = await import('../server/words.js');
+    const pickWord = createWordPicker({ lists: { en: ['alpha', 'bravo'] }, random: () => 0.9 });
+    expect(pickWord('en')).toBe('bravo');
+  });
+
+  it('fails loudly when a list has no playable words left', async () => {
+    const { createWordPicker } = await import('../server/words.js');
+    const pickWord = createWordPicker({ lists: { en: ['!!'] } });
+    expect(() => pickWord('en')).toThrow(/playable/i);
+  });
+});
