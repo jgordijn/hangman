@@ -43,5 +43,5 @@
 ## 6. Deployment and validation
 
 - [x] 6.1 Package the application so the same build can run on a laptop for demos and on a hosted server for remote access
-- [ ] 6.2 Verify shareable room links work correctly in both local-network and hosted deployment configurations
+- [x] 6.2 Verify shareable room links work correctly in both local-network and hosted deployment configurations
 - [ ] 6.3 Validate the end-to-end flows for public rooms, private rooms, random join, bilingual play, and rematch behavior
