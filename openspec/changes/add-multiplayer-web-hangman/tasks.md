@@ -1,7 +1,7 @@
 ## 1. Application foundations
 
 - [x] 1.1 Initialize the full-stack web application structure for a single deployable browser client and server runtime
-- [ ] 1.2 Add runtime configuration for host, port, and advertised base URL so room links work in both local and hosted deployments
+- [x] 1.2 Add runtime configuration for host, port, and advertised base URL so room links work in both local and hosted deployments
 - [ ] 1.3 Define shared room, player, round, visibility, language, and game-state models used across the client and server
 
 ## 2. Multiplayer room backend
