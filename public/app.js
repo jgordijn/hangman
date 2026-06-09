@@ -1,4 +1,5 @@
-import { extractRoomId } from '/shared/view.js';
+import { extractRoomId, statusMessage, canGuess, letterStates } from '/shared/view.js';
+import { MAX_WRONG_GUESSES } from '/shared/models.js';
 
 const app = document.getElementById('app');
 
@@ -253,11 +254,187 @@ function showCreateRoom() {
   dialog.showModal();
 }
 
-// --- room flow (tasks 4.3 / 4.4 / 4.5) ---------------------------------------
+// --- room flow (tasks 4.3 / 4.4 / 4.5 / 4.6) ---------------------------------
 
-function enterRoom(roomId) {
+const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+function unavailableTemplate(message) {
+  return `
+    <section class="panel">
+      <h2>This table is unavailable</h2>
+      <p>${message}</p>
+      <button id="back-to-lobby" class="btn btn-primary">Back to the saloon</button>
+    </section>
+  `;
+}
+
+function showUnavailable(message) {
   app.className = 'screen-room';
-  app.innerHTML = `<p class="empty-note">Table ${roomId} — gameplay arrives in the next tasks.</p>`;
+  app.innerHTML = unavailableTemplate(message);
+  document.getElementById('back-to-lobby').addEventListener('click', () => navigate('/'));
+}
+
+async function enterRoom(roomId) {
+  app.className = 'screen-room';
+  app.innerHTML = '<p class="empty-note">Approaching the table…</p>';
+
+  let session = getSession();
+  if (!session || session.roomId !== roomId) {
+    const { ok, status, body } = await api(`/api/rooms/${roomId}/join`, {
+      method: 'POST',
+      body: JSON.stringify({ playerName: getPlayerName() }),
+    });
+    if (!ok) {
+      showUnavailable(
+        status === 404
+          ? 'This table no longer exists — the players have ridden off.'
+          : body.message ?? 'This table cannot be joined right now.'
+      );
+      return;
+    }
+    session = { roomId: body.room.id, playerId: body.playerId };
+    setSession(session);
+  }
+
+  connectRoom(session);
+}
+
+function connectRoom(session) {
+  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+  const socket = new WebSocket(
+    `${protocol}://${location.host}/ws?roomId=${session.roomId}&playerId=${session.playerId}`
+  );
+  let leftOnPurpose = false;
+
+  socket.addEventListener('message', (event) => {
+    const message = JSON.parse(event.data);
+    if (message.type === 'state') {
+      renderRoom(message.room, session, socket);
+      return;
+    }
+    if (message.code === 'ROOM_NOT_FOUND' || message.code === 'NOT_IN_ROOM') {
+      leftOnPurpose = true;
+      clearSession();
+      showUnavailable('Your seat at this table is gone.');
+      return;
+    }
+    toast(message.message);
+  });
+
+  socket.addEventListener('close', () => {
+    // Try to ride back in after a brief connection hiccup.
+    if (!leftOnPurpose && getSession()?.roomId === session.roomId) {
+      setTimeout(() => {
+        if (location.pathname === `/room/${session.roomId}`) {
+          connectRoom(session);
+        }
+      }, 1000);
+    }
+  });
+
+  teardown = () => {
+    leftOnPurpose = true;
+    currentGame = null;
+    socket.close();
+  };
+}
+
+function wordTilesTemplate(round) {
+  return round.maskedWord
+    .map(
+      (letter) =>
+        `<span class="tile ${letter ? 'tile-revealed' : 'tile-hidden'}">${letter ?? ''}</span>`
+    )
+    .join('');
+}
+
+function keyboardTemplate(room, playerId) {
+  const states = letterStates(room.round);
+  const enabled = canGuess(room, playerId);
+  return ALPHABET.map((letter) => {
+    const state = states[letter] ?? 'unused';
+    const disabled = !enabled || state !== 'unused' ? 'disabled' : '';
+    return `<button class="key key-${state}" data-letter="${letter}" ${disabled}>${letter}</button>`;
+  }).join('');
+}
+
+function waitingTemplate(roomLink) {
+  return `
+    <section class="panel share-panel">
+      <h2>Waiting for a second outlaw…</h2>
+      <p>Send this link to your partner so they can take the other seat:</p>
+      <div class="share-row">
+        <input id="room-link-share" readonly value="${roomLink}" />
+        <button id="copy-link" class="btn btn-secondary">Copy link</button>
+      </div>
+    </section>
+  `;
+}
+
+function roomTemplate(room, playerId, roomLink) {
+  const language = languageLabel(room.language);
+  const me = room.players.find((p) => p.id === playerId);
+  const partner = room.players.find((p) => p.id !== playerId);
+  return `
+    <header class="room-header">
+      <h1 class="game-title game-title-small">The Word Gallows</h1>
+      <span class="badge">${language}</span>
+      <span class="players-badge">
+        ${me.name}${partner ? ` &amp; ${partner.name}${partner.connected ? '' : ' (away)'}` : ''}
+      </span>
+      <button id="leave-room" class="btn btn-secondary btn-leave">Leave table</button>
+    </header>
+    ${room.status === 'waiting' ? waitingTemplate(roomLink) : ''}
+    <section class="panel scene-panel">
+      <div id="gallows-scene" class="gallows-scene" data-wrong="${room.round?.wrongGuesses ?? 0}"></div>
+      <p class="wrong-count">Wrong guesses: ${room.round?.wrongGuesses ?? 0} / ${MAX_WRONG_GUESSES}</p>
+    </section>
+    <p id="status-line" class="status-line">${statusMessage(room, playerId)}</p>
+    ${room.round ? `<div class="word-row">${wordTilesTemplate(room.round)}</div>` : ''}
+    <div id="keyboard" class="keyboard">${keyboardTemplate(room, playerId)}</div>
+    <div id="round-end" class="round-end"></div>
+  `;
+}
+
+let currentGame = null;
+
+document.addEventListener('keydown', (event) => {
+  if (!currentGame || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.tagName === 'INPUT') return;
+  const letter = event.key.toLowerCase();
+  const { room, session, socket } = currentGame;
+  if (
+    /^[a-z]$/.test(letter) &&
+    canGuess(room, session.playerId) &&
+    !room.round.guessedLetters.includes(letter)
+  ) {
+    socket.send(JSON.stringify({ type: 'guess', letter }));
+  }
+});
+
+function renderRoom(room, session, socket) {
+  currentGame = { room, session, socket };
+  const roomLink = location.href;
+  app.className = `screen-room room-${room.status}`;
+  app.innerHTML = roomTemplate(room, session.playerId, roomLink);
+
+  document.getElementById('copy-link')?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(roomLink);
+    toast('Link copied — go rustle up a partner!');
+  });
+
+  document.getElementById('keyboard').addEventListener('click', (event) => {
+    const key = event.target.closest('.key:not([disabled])');
+    if (key) {
+      socket.send(JSON.stringify({ type: 'guess', letter: key.dataset.letter }));
+    }
+  });
+
+  document.getElementById('leave-room').addEventListener('click', () => {
+    socket.send(JSON.stringify({ type: 'leave' }));
+    clearSession();
+    navigate('/');
+  });
 }
 
 route();
