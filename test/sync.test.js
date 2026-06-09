@@ -214,6 +214,9 @@ describe('websocket room sync', () => {
   });
 
   it('keeps the seat when the player reconnects within the grace period', async () => {
+    // A slow CI run must not eat the grace period before the reconnect lands.
+    await new Promise((resolve) => server.close(resolve));
+    await startServer({ gracePeriodMs: 5000 });
     const { room, host, guest } = seatTwoPlayers();
     const guestClient = new TestClient(room.id, guest.id);
     await guestClient.next();

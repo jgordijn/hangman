@@ -392,7 +392,18 @@ function roomTemplate(room, playerId, roomLink) {
     <p id="status-line" class="status-line">${statusMessage(room, playerId)}</p>
     ${room.round ? `<div class="word-row">${wordTilesTemplate(room.round)}</div>` : ''}
     <div id="keyboard" class="keyboard">${keyboardTemplate(room, playerId)}</div>
-    <div id="round-end" class="round-end"></div>
+    ${room.status === 'finished' ? roundEndTemplate(room) : ''}
+  `;
+}
+
+function roundEndTemplate(room) {
+  const won = room.round.outcome === 'won';
+  return `
+    <section class="panel round-end ${won ? 'round-won' : 'round-lost'}">
+      <h2>${won ? 'The outlaw walks free!' : 'The trapdoor drops…'}</h2>
+      <p>The word was <strong class="revealed-word">${room.round.word}</strong>.</p>
+      <button id="rematch" class="btn btn-primary">Deal another round</button>
+    </section>
   `;
 }
 
@@ -428,6 +439,10 @@ function renderRoom(room, session, socket) {
     if (key) {
       socket.send(JSON.stringify({ type: 'guess', letter: key.dataset.letter }));
     }
+  });
+
+  document.getElementById('rematch')?.addEventListener('click', () => {
+    socket.send(JSON.stringify({ type: 'rematch' }));
   });
 
   document.getElementById('leave-room').addEventListener('click', () => {
