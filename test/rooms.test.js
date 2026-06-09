@@ -152,3 +152,34 @@ describe('public lobby discovery', () => {
     expect(rooms.listPublicWaitingRooms()).toHaveLength(1);
   });
 });
+
+describe('join random room', () => {
+  it('joins the player to an eligible public waiting room', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    const result = rooms.joinRandomRoom({ playerName: 'B' });
+    expect(result.room.id).toBe(room.id);
+    expect(room.players).toHaveLength(2);
+  });
+
+  it('never assigns the player to a private room', () => {
+    rooms.createRoom({ visibility: 'private', language: 'en', playerName: 'A' });
+    expect(() => rooms.joinRandomRoom({ playerName: 'B' })).toThrow(
+      expect.objectContaining({ code: 'NO_PUBLIC_ROOMS' })
+    );
+  });
+
+  it('reports no availability when there are no waiting public rooms', () => {
+    expect(() => rooms.joinRandomRoom({ playerName: 'B' })).toThrow(
+      expect.objectContaining({ code: 'NO_PUBLIC_ROOMS' })
+    );
+  });
+
+  it('picks among eligible rooms using the injected randomness', () => {
+    const fixed = new RoomManager({ pickWord: () => 'cactus', random: () => 0.99 });
+    const a = fixed.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    const b = fixed.createRoom({ visibility: 'public', language: 'en', playerName: 'B' });
+    const result = fixed.joinRandomRoom({ playerName: 'C' });
+    expect(result.room.id).toBe(b.room.id);
+    expect(a.room.players).toHaveLength(1);
+  });
+});

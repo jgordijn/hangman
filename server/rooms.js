@@ -27,8 +27,9 @@ function newPlayer(playerName) {
 }
 
 export class RoomManager {
-  constructor({ pickWord }) {
+  constructor({ pickWord, random = Math.random }) {
     this.pickWord = pickWord;
+    this.random = random;
     this.rooms = new Map();
   }
 
@@ -87,6 +88,15 @@ export class RoomManager {
         hostName: room.players[0].name,
         playerCount: room.players.length,
       }));
+  }
+
+  joinRandomRoom({ playerName }) {
+    const candidates = this.listPublicWaitingRooms();
+    if (candidates.length === 0) {
+      throw new RoomError('NO_PUBLIC_ROOMS', 'No public rooms are currently available');
+    }
+    const pick = candidates[Math.floor(this.random() * candidates.length)];
+    return this.joinRoom(pick.id, { playerName });
   }
 
   leaveRoom(roomId, playerId) {
