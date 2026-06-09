@@ -29,6 +29,10 @@ export function letterStates(round) {
   return states;
 }
 
+export function displayedLetters(round) {
+  return round.word ? [...round.word] : round.maskedWord;
+}
+
 export function extractRoomId(input) {
   const text = (input ?? '').trim();
   const fromLink = text.match(/\/room\/([a-z0-9]+)/);

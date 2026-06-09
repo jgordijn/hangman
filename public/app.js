@@ -1,4 +1,10 @@
-import { extractRoomId, statusMessage, canGuess, letterStates } from '/shared/view.js';
+import {
+  extractRoomId,
+  statusMessage,
+  canGuess,
+  letterStates,
+  displayedLetters,
+} from '/shared/view.js';
 import { MAX_WRONG_GUESSES } from '/shared/models.js';
 import { renderScene } from '/scene.js';
 
@@ -348,7 +354,7 @@ function connectRoom(session) {
 }
 
 function wordTilesTemplate(round, prevMasked) {
-  return round.maskedWord
+  return displayedLetters(round)
     .map((letter, i) => {
       const fresh = letter && prevMasked && prevMasked[i] === null;
       const classes = `tile ${letter ? 'tile-revealed' : 'tile-hidden'}${fresh ? ' tile-new' : ''}`;

@@ -107,3 +107,16 @@ describe('letterStates', () => {
     expect(letterStates(null)).toEqual({});
   });
 });
+
+const { displayedLetters } = await import('../shared/view.js');
+
+describe('displayedLetters', () => {
+  it('shows the masked word during an active round', () => {
+    expect(displayedLetters(snapshot().round)).toEqual(['c', null, 'c', null, null, null]);
+  });
+
+  it('reveals the full word once the round has ended', () => {
+    const round = { ...snapshot().round, outcome: 'lost', word: 'cactus' };
+    expect(displayedLetters(round)).toEqual(['c', 'a', 'c', 't', 'u', 's']);
+  });
+});

@@ -58,7 +58,7 @@ function outlawParts(wrong, newest) {
 function freeOutlaw() {
   // The saved outlaw celebrating beside the gallows after a win.
   return `
-    <g class="free-outlaw" transform="translate(252 150)">
+    <g class="free-outlaw" transform="translate(236 150)">
       <path d="M -10 22 Q -24 6 -20 -6" fill="none" stroke="url(#stripes)" stroke-width="7"/>
       <path d="M 10 22 Q 24 6 20 -6" fill="none" stroke="url(#stripes)" stroke-width="7"/>
       <circle cx="-20" cy="-8" r="4" fill="#f2c98c" stroke="#2b1d0e" stroke-width="2"/>

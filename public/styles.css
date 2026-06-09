@@ -281,7 +281,8 @@ input:focus {
 
 .create-dialog {
   max-width: 420px;
-  border: none;
+  /* The .panel margin would otherwise defeat the native dialog centering. */
+  margin: auto;
 }
 
 .create-dialog::backdrop {
