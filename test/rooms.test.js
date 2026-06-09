@@ -183,3 +183,83 @@ describe('join random room', () => {
     expect(a.room.players).toHaveLength(1);
   });
 });
+
+describe('shared guessing with alternating turns', () => {
+  let room, host, guest;
+
+  beforeEach(() => {
+    ({ room, player: host } = rooms.createRoom({
+      visibility: 'public',
+      language: 'en',
+      playerName: 'Host',
+    }));
+    ({ player: guest } = rooms.joinRoom(room.id, { playerName: 'Guest' }));
+  });
+
+  it('gives the first turn to the host when the round starts', () => {
+    expect(room.activePlayerId).toBe(host.id);
+  });
+
+  it('passes the turn to the other player after a valid guess', () => {
+    rooms.guess(room.id, host.id, 'c');
+    expect(room.activePlayerId).toBe(guest.id);
+    rooms.guess(room.id, guest.id, 'a');
+    expect(room.activePlayerId).toBe(host.id);
+  });
+
+  it('rejects a guess from the player whose turn it is not', () => {
+    expect(() => rooms.guess(room.id, guest.id, 'c')).toThrow(
+      expect.objectContaining({ code: 'NOT_YOUR_TURN' })
+    );
+    expect(room.round.guessedLetters).toEqual([]);
+  });
+
+  it('keeps the turn with the same player after a rejected duplicate guess', () => {
+    rooms.guess(room.id, host.id, 'c');
+    expect(() => rooms.guess(room.id, guest.id, 'c')).toThrow(
+      expect.objectContaining({ code: 'DUPLICATE_GUESS' })
+    );
+    expect(room.activePlayerId).toBe(guest.id);
+  });
+
+  it('finishes the room when the word is fully guessed', () => {
+    rooms.guess(room.id, host.id, 'c');
+    rooms.guess(room.id, guest.id, 'a');
+    rooms.guess(room.id, host.id, 't');
+    rooms.guess(room.id, guest.id, 'u');
+    rooms.guess(room.id, host.id, 's');
+    expect(room.status).toBe(ROOM_STATUS.FINISHED);
+    expect(room.round.outcome).toBe('won');
+    expect(room.activePlayerId).toBeNull();
+  });
+
+  it('finishes the room when the wrong-guess limit is reached', () => {
+    const wrong = ['z', 'q', 'w', 'x', 'y', 'p'];
+    let current = host.id;
+    for (const letter of wrong) {
+      rooms.guess(room.id, current, letter);
+      current = current === host.id ? guest.id : host.id;
+    }
+    expect(room.status).toBe(ROOM_STATUS.FINISHED);
+    expect(room.round.outcome).toBe('lost');
+  });
+
+  it('rejects a guess in a room that is not playing', () => {
+    const solo = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'Solo' });
+    expect(() => rooms.guess(solo.room.id, solo.player.id, 'a')).toThrow(
+      expect.objectContaining({ code: 'ROUND_NOT_ACTIVE' })
+    );
+  });
+
+  it('rejects a guess for an unknown room', () => {
+    expect(() => rooms.guess('ghost', host.id, 'a')).toThrow(
+      expect.objectContaining({ code: 'ROOM_NOT_FOUND' })
+    );
+  });
+
+  it('rejects a guess from someone who is not seated at the table', () => {
+    expect(() => rooms.guess(room.id, 'outsider', 'a')).toThrow(
+      expect.objectContaining({ code: 'NOT_IN_ROOM' })
+    );
+  });
+});

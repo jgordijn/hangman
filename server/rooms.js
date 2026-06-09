@@ -6,7 +6,7 @@ import {
   isValidVisibility,
   isValidLanguage,
 } from '../shared/models.js';
-import { createRound } from './game.js';
+import { createRound, applyGuess } from './game.js';
 
 const FALLBACK_PLAYER_NAME = 'Stranger';
 
@@ -112,6 +112,31 @@ export class RoomManager {
     room.status = ROOM_STATUS.WAITING;
     room.round = null;
     room.activePlayerId = null;
+  }
+
+  guess(roomId, playerId, letter) {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      throw new RoomError('ROOM_NOT_FOUND', 'That room does not exist');
+    }
+    if (room.status !== ROOM_STATUS.PLAYING) {
+      throw new RoomError('ROUND_NOT_ACTIVE', 'There is no active round in this room');
+    }
+    if (!room.players.some((p) => p.id === playerId)) {
+      throw new RoomError('NOT_IN_ROOM', 'You are not seated at this table');
+    }
+    if (room.activePlayerId !== playerId) {
+      throw new RoomError('NOT_YOUR_TURN', 'It is the other player\'s turn');
+    }
+
+    const { correct } = applyGuess(room.round, letter);
+    if (room.round.outcome !== null) {
+      room.status = ROOM_STATUS.FINISHED;
+      room.activePlayerId = null;
+    } else {
+      room.activePlayerId = room.players.find((p) => p.id !== playerId).id;
+    }
+    return { room, correct };
   }
 
   #startRound(room) {
