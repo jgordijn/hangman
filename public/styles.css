@@ -1,4 +1,22 @@
-/* Structural baseline — the western comic design system lands in section 5. */
+/* ===========================================================================
+   The Word Gallows — western comic design system
+   Palette: desert sand, saloon wood, wanted-poster paper, sheriff gold, ink.
+   =========================================================================== */
+
+:root {
+  --ink: #2b1d0e;
+  --paper: #f3e2b8;
+  --paper-edge: #d9bd83;
+  --sand: #e8d0a0;
+  --wood: #7a4a23;
+  --wood-dark: #54301a;
+  --gold: #e0a72e;
+  --gold-dark: #b07f14;
+  --danger: #a3320b;
+  --sky: #f6b85c;
+  --sky-high: #e98a3c;
+  --teal: #2e6e62;
+}
 
 * {
   box-sizing: border-box;
@@ -6,52 +24,320 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
   min-height: 100vh;
+  color: var(--ink);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 244, 214, 0.55), transparent 45%),
+    linear-gradient(180deg, var(--sky-high) 0%, var(--sky) 38%, var(--sand) 39%, #d9b97e 100%);
+  background-attachment: fixed;
+}
+
+/* Comic halftone texture over the desert floor */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(84, 48, 26, 0.08) 1px, transparent 1.5px);
+  background-size: 14px 14px;
 }
 
 #app {
-  max-width: 720px;
+  position: relative;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1.25rem 1rem 3rem;
 }
 
+/* --- typography ----------------------------------------------------------- */
+
+.game-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 7vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--danger);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    4px 4px 0 rgba(43, 29, 14, 0.35);
+  font-family: 'Copperplate', 'Trebuchet MS', Georgia, serif;
+}
+
+.game-title-small {
+  font-size: 1.5rem;
+  text-align: left;
+  flex: 1;
+}
+
+.tagline {
+  margin: 0.2rem 0 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.masthead {
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-family: 'Copperplate', 'Trebuchet MS', Georgia, serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  margin-top: 0;
+}
+
+/* --- wanted-poster panels --------------------------------------------------- */
+
 .panel {
-  margin: 1rem 0;
-  padding: 1rem;
+  position: relative;
+  margin: 1.1rem 0;
+  padding: 1.1rem 1.25rem;
+  background:
+    linear-gradient(160deg, rgba(255, 250, 230, 0.6), transparent 60%),
+    var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 6px 10px 7px 9px;
+  box-shadow:
+    0 0 0 3px var(--paper-edge) inset,
+    5px 6px 0 rgba(43, 29, 14, 0.55);
+}
+
+/* Nail heads in the poster corners */
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfc7b4, #4d4438 70%);
+}
+
+.panel::before {
+  left: 8px;
+}
+
+.panel::after {
+  right: 8px;
+}
+
+/* --- buttons ----------------------------------------------------------------- */
+
+.btn {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 0.6rem 1.2rem;
+  border: 3px solid var(--ink);
+  border-radius: 7px 10px 8px 9px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px) rotate(-0.5deg);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+  color: var(--ink);
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #efe3c4, #d8c294);
+}
+
+.btn-join {
+  background: linear-gradient(180deg, #67a08f, var(--teal));
+  color: #fdf6e3;
+}
+
+/* --- lobby ------------------------------------------------------------------- */
+
+.identity-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.identity-panel label {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+input {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.55rem 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 6px 9px 7px 8px;
+  background: #fdf6e3;
+  color: var(--ink);
+}
+
+input:focus {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.identity-panel input {
+  flex: 1;
+}
+
+.actions-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.join-form {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 240px;
+}
+
+.join-form input {
+  flex: 1;
 }
 
 .room-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: 0.75rem;
 }
 
 .room-card {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem;
+  padding: 0.8rem 1rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(122, 74, 35, 0.12) 0 2px,
+      transparent 2px 26px
+    ),
+    #efdcae;
+  border: 3px solid var(--ink);
+  border-radius: 8px 6px 9px 7px;
+  box-shadow: 3px 3px 0 rgba(43, 29, 14, 0.45);
+  transition: transform 0.1s ease;
+}
+
+.room-card:hover {
+  transform: rotate(-0.6deg) translateY(-2px);
+}
+
+.room-host {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .room-card .btn-join {
   margin-left: auto;
 }
 
-.join-form {
-  display: flex;
-  gap: 0.5rem;
+.empty-note {
+  font-style: italic;
+  text-align: center;
+  opacity: 0.8;
 }
+
+/* --- create-room dialog -------------------------------------------------------- */
+
+.create-dialog {
+  max-width: 420px;
+  border: none;
+}
+
+.create-dialog::backdrop {
+  background: rgba(43, 29, 14, 0.55);
+}
+
+.choice-group {
+  border: 2px dashed var(--wood);
+  border-radius: 8px;
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.9rem;
+}
+
+.choice-group legend {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 0 0.4rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* --- room screen ------------------------------------------------------------------ */
 
 .room-header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.players-badge {
+  font-style: italic;
 }
 
 .room-header .btn-leave {
   margin-left: auto;
+}
+
+.share-panel p {
+  margin: 0.3rem 0 0.8rem;
 }
 
 .share-row {
@@ -61,60 +347,162 @@ body {
 
 .share-row input {
   flex: 1;
+  font-size: 0.9rem;
 }
 
-.word-row {
-  display: flex;
-  gap: 0.4rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 1rem 0;
-}
-
-.tile {
-  width: 2.2rem;
-  height: 2.6rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 3px solid #333;
-  font-size: 1.6rem;
-  text-transform: uppercase;
-}
-
-.keyboard {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 0.35rem;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-.key {
-  padding: 0.5rem 0;
-  text-transform: uppercase;
-}
-
-.status-line {
-  text-align: center;
-  font-size: 1.1rem;
+.scene-panel {
+  background:
+    linear-gradient(180deg, rgba(246, 184, 92, 0.35), transparent 55%),
+    var(--paper);
+  overflow: hidden;
 }
 
 .gallows-scene {
-  min-height: 200px;
+  min-height: 230px;
+  display: flex;
+  justify-content: center;
 }
 
 .wrong-count {
   text-align: center;
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
+
+.status-line {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  min-height: 1.5rem;
+}
+
+/* --- word tiles ----------------------------------------------------------------------- */
+
+.word-row {
+  display: flex;
+  gap: 0.45rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.25rem;
+}
+
+.tile {
+  width: 2.4rem;
+  height: 2.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #9c6435, var(--wood));
+  color: #fdf6e3;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.tile-hidden {
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+}
+
+/* --- keyboard ------------------------------------------------------------------------------- */
+
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0.4rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.key {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  padding: 0.55rem 0;
+  background: linear-gradient(180deg, #f7ecd1, #ddc294);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.06s ease;
+}
+
+.key:not([disabled]):hover {
+  transform: translateY(-2px);
+}
+
+.key:not([disabled]):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.key[disabled] {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.key-correct {
+  background: linear-gradient(180deg, #79b59f, var(--teal));
+  color: #fdf6e3;
+}
+
+.key-wrong {
+  background: linear-gradient(180deg, #c4571f, var(--danger));
+  color: #fdf6e3;
+  opacity: 0.85;
+}
+
+.key-unused[disabled] {
+  opacity: 0.45;
+}
+
+/* --- round end -------------------------------------------------------------------------------- */
+
+.round-end {
+  text-align: center;
+}
+
+.round-won {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(224, 167, 46, 0.5), transparent 65%),
+    var(--paper);
+}
+
+.round-lost {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(163, 50, 11, 0.35), transparent 65%),
+    var(--paper);
+}
+
+.revealed-word {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 1.25rem;
+}
+
+/* --- toast ------------------------------------------------------------------------------------- */
 
 .toast {
   position: fixed;
-  bottom: 1rem;
+  bottom: 1.2rem;
   left: 50%;
   transform: translateX(-50%);
-  padding: 0.6rem 1.2rem;
-  background: #222;
-  color: #fff;
-  border-radius: 4px;
+  padding: 0.7rem 1.3rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  font-weight: 700;
+  z-index: 50;
+}
+
+@media (max-width: 520px) {
+  .keyboard {
+    grid-template-columns: repeat(7, 1fr);
+  }
 }

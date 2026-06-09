@@ -28,13 +28,13 @@
 - [x] 4.2 Build the room-creation flow with visibility and language selection before a room becomes joinable
 - [x] 4.3 Build the waiting-room experience showing join status, room link sharing, and transition into gameplay when the second player joins
 - [x] 4.4 Build the active gameplay screen with shared puzzle state, guessed letters, wrong-attempt progress, and synchronized status messaging
-- [ ] 4.5 Build the round-end and rematch flow so players can replay without leaving the room
+- [x] 4.5 Build the round-end and rematch flow so players can replay without leaving the room
 - [x] 4.6 Add a leave-table action so a player can return to the saloon from an active or waiting table
 
 
 ## 5. Western comic presentation and animation
 
-- [ ] 5.1 Create the western comic-inspired visual system for typography, color, panels, buttons, and themed room cards
+- [x] 5.1 Create the western comic-inspired visual system for typography, color, panels, buttons, and themed room cards
 - [ ] 5.2 Implement the illustrated hangman scene with subtle ambient motion such as swaying beams, ropes, signs, or dust effects
 - [ ] 5.3 Add animated feedback for correct guesses, wrong guesses, lobby interactions, and win/loss result states
 - [ ] 5.4 Restyle the hanging character as a Dalton-inspired western-comic outlaw while keeping the scene readable during animation
