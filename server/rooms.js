@@ -23,7 +23,7 @@ function newRoomId() {
 
 function newPlayer(playerName) {
   const name = (playerName ?? '').trim() || FALLBACK_PLAYER_NAME;
-  return { id: crypto.randomUUID(), name };
+  return { id: crypto.randomUUID(), name, connected: false };
 }
 
 export class RoomManager {
@@ -35,10 +35,10 @@ export class RoomManager {
 
   createRoom({ visibility, language, playerName }) {
     if (!isValidVisibility(visibility)) {
-      throw new Error(`Invalid room visibility "${visibility}"`);
+      throw new RoomError('INVALID_VISIBILITY', `Invalid room visibility "${visibility}"`);
     }
     if (!isValidLanguage(language)) {
-      throw new Error(`Invalid room language "${language}"`);
+      throw new RoomError('INVALID_LANGUAGE', `Invalid room language "${language}"`);
     }
     const player = newPlayer(playerName);
     const room = {
@@ -68,9 +68,8 @@ export class RoomManager {
     }
     const player = newPlayer(playerName);
     room.players.push(player);
-    if (room.players.length === MAX_PLAYERS) {
-      this.#startRound(room);
-    }
+    // A room always holds at least its host, so a successful join fills it.
+    this.#startRound(room);
     return { room, player };
   }
 
@@ -137,6 +136,13 @@ export class RoomManager {
       room.activePlayerId = room.players.find((p) => p.id !== playerId).id;
     }
     return { room, correct };
+  }
+
+  setConnected(roomId, playerId, connected) {
+    const player = this.rooms.get(roomId)?.players.find((p) => p.id === playerId);
+    if (player) {
+      player.connected = connected;
+    }
   }
 
   rematch(roomId, playerId) {

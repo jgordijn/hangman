@@ -327,3 +327,10 @@ describe('rematch', () => {
     );
   });
 });
+
+describe('player names', () => {
+  it('falls back to the themed name when no name is given at all', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en' });
+    expect(room.players[0].name).toBe('Stranger');
+  });
+});

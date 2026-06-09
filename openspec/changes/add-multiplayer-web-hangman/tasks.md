@@ -10,7 +10,7 @@
 - [x] 2.2 Implement room creation and direct-link join flows with enforcement of the two-player room limit
 - [x] 2.3 Implement public lobby discovery so only eligible public waiting rooms are listed as joinable
 - [x] 2.4 Implement Join Random Room assignment for eligible public waiting rooms and no-availability handling
-- [ ] 2.5 Implement server-authoritative real-time synchronization for room presence, guesses, round progress, and end-state updates
+- [x] 2.5 Implement server-authoritative real-time synchronization for room presence, guesses, round progress, and end-state updates
 
 ## 3. Word selection and game rules
 
