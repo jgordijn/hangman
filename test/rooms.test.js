@@ -125,3 +125,30 @@ describe('direct-link joins and the two-player limit', () => {
     expect(room.players).toHaveLength(2);
   });
 });
+
+describe('public lobby discovery', () => {
+  it('lists public waiting rooms with their language and host', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'nl', playerName: 'A' });
+    expect(rooms.listPublicWaitingRooms()).toEqual([
+      { id: room.id, language: 'nl', hostName: 'A', playerCount: 1 },
+    ]);
+  });
+
+  it('excludes private rooms from the lobby', () => {
+    rooms.createRoom({ visibility: 'private', language: 'en', playerName: 'A' });
+    expect(rooms.listPublicWaitingRooms()).toEqual([]);
+  });
+
+  it('excludes rooms that are full or already playing', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    rooms.joinRoom(room.id, { playerName: 'B' });
+    expect(rooms.listPublicWaitingRooms()).toEqual([]);
+  });
+
+  it('lists a public room again when it returns to waiting after a player leaves', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    const { player } = rooms.joinRoom(room.id, { playerName: 'B' });
+    rooms.leaveRoom(room.id, player.id);
+    expect(rooms.listPublicWaitingRooms()).toHaveLength(1);
+  });
+});

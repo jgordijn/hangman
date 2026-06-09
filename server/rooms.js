@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   ROOM_STATUS,
+  VISIBILITY,
   MAX_PLAYERS,
   isValidVisibility,
   isValidLanguage,
@@ -70,6 +71,22 @@ export class RoomManager {
       this.#startRound(room);
     }
     return { room, player };
+  }
+
+  listPublicWaitingRooms() {
+    return [...this.rooms.values()]
+      .filter(
+        (room) =>
+          room.visibility === VISIBILITY.PUBLIC &&
+          room.status === ROOM_STATUS.WAITING &&
+          room.players.length < MAX_PLAYERS
+      )
+      .map((room) => ({
+        id: room.id,
+        language: room.language,
+        hostName: room.players[0].name,
+        playerCount: room.players.length,
+      }));
   }
 
   leaveRoom(roomId, playerId) {
