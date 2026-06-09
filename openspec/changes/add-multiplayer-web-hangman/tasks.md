@@ -18,7 +18,7 @@
 - [x] 3.2 Implement room language selection during room creation and expose the configured language in room and lobby data
 - [x] 3.3 Implement round generation from the configured language word list with filtering against invalid or unsuitable entries
 - [x] 3.4 Implement shared guess processing, wrong-attempt tracking, win/loss detection, and duplicate-guess handling for a room
-- [ ] 3.5 Implement rematch behavior so a room can start a new round while preserving the selected language
+- [x] 3.5 Implement rematch behavior so a room can start a new round while preserving the selected language
 - [x] 3.6 Enforce alternating turns so only the active player can submit the next guess and the turn passes after each valid guess
 
 

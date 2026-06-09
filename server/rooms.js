@@ -139,6 +139,21 @@ export class RoomManager {
     return { room, correct };
   }
 
+  rematch(roomId, playerId) {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      throw new RoomError('ROOM_NOT_FOUND', 'That room does not exist');
+    }
+    if (room.status !== ROOM_STATUS.FINISHED) {
+      throw new RoomError('ROUND_NOT_FINISHED', 'The current round has not finished yet');
+    }
+    if (!room.players.some((p) => p.id === playerId)) {
+      throw new RoomError('NOT_IN_ROOM', 'You are not seated at this table');
+    }
+    this.#startRound(room);
+    return { room };
+  }
+
   #startRound(room) {
     room.round = createRound(this.pickWord(room.language));
     room.status = ROOM_STATUS.PLAYING;

@@ -263,3 +263,67 @@ describe('shared guessing with alternating turns', () => {
     );
   });
 });
+
+describe('rematch', () => {
+  it('starts a fresh round in the same room with the same language', () => {
+    const words = ['cactus', 'saloon'];
+    const dutch = new RoomManager({ pickWord: (lang) => `${lang}-${words.shift()}` });
+    const { room, player: host } = dutch.createRoom({
+      visibility: 'public',
+      language: 'nl',
+      playerName: 'A',
+    });
+    const { player: guest } = dutch.joinRoom(room.id, { playerName: 'B' });
+    expect(room.round.word).toBe('nl-cactus');
+
+    // Lose the round quickly so a rematch is allowed.
+    let current = host.id;
+    for (const letter of ['z', 'q', 'w', 'x', 'y', 'p']) {
+      dutch.guess(room.id, current, letter);
+      current = current === host.id ? guest.id : host.id;
+    }
+
+    dutch.rematch(room.id, host.id);
+    expect(room.status).toBe(ROOM_STATUS.PLAYING);
+    expect(room.round.word).toBe('nl-saloon');
+    expect(room.round.guessedLetters).toEqual([]);
+    expect(room.round.wrongGuesses).toBe(0);
+    expect(room.language).toBe('nl');
+    expect(room.activePlayerId).toBe(host.id);
+  });
+
+  it('rejects a rematch while a round is still in progress', () => {
+    const { room, player } = rooms.createRoom({
+      visibility: 'public',
+      language: 'en',
+      playerName: 'A',
+    });
+    rooms.joinRoom(room.id, { playerName: 'B' });
+    expect(() => rooms.rematch(room.id, player.id)).toThrow(
+      expect.objectContaining({ code: 'ROUND_NOT_FINISHED' })
+    );
+  });
+
+  it('rejects a rematch for an unknown room', () => {
+    expect(() => rooms.rematch('ghost', 'someone')).toThrow(
+      expect.objectContaining({ code: 'ROOM_NOT_FOUND' })
+    );
+  });
+
+  it('rejects a rematch from a player who is not seated in the room', () => {
+    const { room, player: host } = rooms.createRoom({
+      visibility: 'public',
+      language: 'en',
+      playerName: 'A',
+    });
+    const { player: guest } = rooms.joinRoom(room.id, { playerName: 'B' });
+    rooms.guess(room.id, host.id, 'c');
+    rooms.guess(room.id, guest.id, 'a');
+    rooms.guess(room.id, host.id, 't');
+    rooms.guess(room.id, guest.id, 'u');
+    rooms.guess(room.id, host.id, 's');
+    expect(() => rooms.rematch(room.id, 'outsider')).toThrow(
+      expect.objectContaining({ code: 'NOT_IN_ROOM' })
+    );
+  });
+});
