@@ -1,0 +1,82 @@
+import crypto from 'node:crypto';
+import {
+  ROOM_STATUS,
+  MAX_PLAYERS,
+  isValidVisibility,
+  isValidLanguage,
+} from '../shared/models.js';
+import { createRound } from './game.js';
+
+const FALLBACK_PLAYER_NAME = 'Stranger';
+
+function newRoomId() {
+  return crypto.randomBytes(4).toString('hex');
+}
+
+function newPlayer(playerName) {
+  const name = (playerName ?? '').trim() || FALLBACK_PLAYER_NAME;
+  return { id: crypto.randomUUID(), name };
+}
+
+export class RoomManager {
+  constructor({ pickWord }) {
+    this.pickWord = pickWord;
+    this.rooms = new Map();
+  }
+
+  createRoom({ visibility, language, playerName }) {
+    if (!isValidVisibility(visibility)) {
+      throw new Error(`Invalid room visibility "${visibility}"`);
+    }
+    if (!isValidLanguage(language)) {
+      throw new Error(`Invalid room language "${language}"`);
+    }
+    const player = newPlayer(playerName);
+    const room = {
+      id: newRoomId(),
+      visibility,
+      language,
+      status: ROOM_STATUS.WAITING,
+      players: [player],
+      round: null,
+      activePlayerId: null,
+    };
+    this.rooms.set(room.id, room);
+    return { room, player };
+  }
+
+  getRoom(roomId) {
+    return this.rooms.get(roomId);
+  }
+
+  joinRoom(roomId, { playerName }) {
+    const room = this.rooms.get(roomId);
+    const player = newPlayer(playerName);
+    room.players.push(player);
+    if (room.players.length === MAX_PLAYERS) {
+      this.#startRound(room);
+    }
+    return { room, player };
+  }
+
+  leaveRoom(roomId, playerId) {
+    const room = this.rooms.get(roomId);
+    if (!room) return;
+    const seat = room.players.findIndex((p) => p.id === playerId);
+    if (seat === -1) return;
+    room.players.splice(seat, 1);
+    if (room.players.length === 0) {
+      this.rooms.delete(roomId);
+      return;
+    }
+    room.status = ROOM_STATUS.WAITING;
+    room.round = null;
+    room.activePlayerId = null;
+  }
+
+  #startRound(room) {
+    room.round = createRound(this.pickWord(room.language));
+    room.status = ROOM_STATUS.PLAYING;
+    room.activePlayerId = room.players[0].id;
+  }
+}

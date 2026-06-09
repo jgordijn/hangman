@@ -2,11 +2,11 @@
 
 - [x] 1.1 Initialize the full-stack web application structure for a single deployable browser client and server runtime
 - [x] 1.2 Add runtime configuration for host, port, and advertised base URL so room links work in both local and hosted deployments
-- [ ] 1.3 Define shared room, player, round, visibility, language, and game-state models used across the client and server
+- [x] 1.3 Define shared room, player, round, visibility, language, and game-state models used across the client and server
 
 ## 2. Multiplayer room backend
 
-- [ ] 2.1 Implement in-memory room lifecycle management for public and private rooms with waiting, playing, and finished states
+- [x] 2.1 Implement in-memory room lifecycle management for public and private rooms with waiting, playing, and finished states
 - [ ] 2.2 Implement room creation and direct-link join flows with enforcement of the two-player room limit
 - [ ] 2.3 Implement public lobby discovery so only eligible public waiting rooms are listed as joinable
 - [ ] 2.4 Implement Join Random Room assignment for eligible public waiting rooms and no-availability handling

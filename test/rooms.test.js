@@ -1,0 +1,104 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { RoomManager } from '../server/rooms.js';
+import { ROOM_STATUS, VISIBILITY, LANGUAGE } from '../shared/models.js';
+
+let rooms;
+
+beforeEach(() => {
+  rooms = new RoomManager({ pickWord: () => 'cactus' });
+});
+
+describe('room lifecycle', () => {
+  it('creates a public room in waiting state with its host seated', () => {
+    const { room, player } = rooms.createRoom({
+      visibility: VISIBILITY.PUBLIC,
+      language: LANGUAGE.ENGLISH,
+      playerName: 'Lucky',
+    });
+    expect(room.status).toBe(ROOM_STATUS.WAITING);
+    expect(room.visibility).toBe(VISIBILITY.PUBLIC);
+    expect(room.language).toBe(LANGUAGE.ENGLISH);
+    expect(room.players).toHaveLength(1);
+    expect(room.players[0].id).toBe(player.id);
+    expect(room.players[0].name).toBe('Lucky');
+    expect(room.round).toBeNull();
+  });
+
+  it('creates a private room that stores its visibility', () => {
+    const { room } = rooms.createRoom({
+      visibility: VISIBILITY.PRIVATE,
+      language: LANGUAGE.DUTCH,
+      playerName: 'Joe',
+    });
+    expect(room.visibility).toBe(VISIBILITY.PRIVATE);
+    expect(room.language).toBe(LANGUAGE.DUTCH);
+  });
+
+  it('assigns each room a unique shareable id', () => {
+    const a = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    const b = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'B' });
+    expect(a.room.id).not.toBe(b.room.id);
+    expect(a.room.id).toMatch(/^[a-z0-9]+$/);
+  });
+
+  it('rejects an invalid visibility', () => {
+    expect(() =>
+      rooms.createRoom({ visibility: 'secret', language: 'en', playerName: 'A' })
+    ).toThrow(/visibility/i);
+  });
+
+  it('rejects an invalid language', () => {
+    expect(() =>
+      rooms.createRoom({ visibility: 'public', language: 'fr', playerName: 'A' })
+    ).toThrow(/language/i);
+  });
+
+  it('defaults a blank player name to a themed fallback', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: '  ' });
+    expect(room.players[0].name).toBe('Stranger');
+  });
+
+  it('finds an existing room by id', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    expect(rooms.getRoom(room.id)).toBe(room);
+    expect(rooms.getRoom('nope')).toBeUndefined();
+  });
+
+  it('starts playing with a fresh round once the second player joins', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    rooms.joinRoom(room.id, { playerName: 'B' });
+    expect(room.status).toBe(ROOM_STATUS.PLAYING);
+    expect(room.round).not.toBeNull();
+    expect(room.round.word).toBe('cactus');
+  });
+
+  it('removes a room when its last player leaves', () => {
+    const { room, player } = rooms.createRoom({
+      visibility: 'public',
+      language: 'en',
+      playerName: 'A',
+    });
+    rooms.leaveRoom(room.id, player.id);
+    expect(rooms.getRoom(room.id)).toBeUndefined();
+  });
+
+  it('returns a playing room to waiting with a cleared round when one player leaves', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    const { player: guest } = rooms.joinRoom(room.id, { playerName: 'B' });
+    rooms.leaveRoom(room.id, guest.id);
+    expect(room.status).toBe(ROOM_STATUS.WAITING);
+    expect(room.round).toBeNull();
+    expect(room.players).toHaveLength(1);
+  });
+
+  it('ignores leaving a room that does not exist', () => {
+    expect(() => rooms.leaveRoom('ghost-room', 'ghost-player')).not.toThrow();
+  });
+
+  it('ignores a leave from a player who is not seated in the room', () => {
+    const { room } = rooms.createRoom({ visibility: 'public', language: 'en', playerName: 'A' });
+    rooms.leaveRoom(room.id, 'not-seated');
+    expect(rooms.getRoom(room.id)).toBe(room);
+    expect(room.players).toHaveLength(1);
+  });
+});
