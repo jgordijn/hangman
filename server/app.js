@@ -7,7 +7,9 @@ import { GameError } from './game.js';
 import { createWordPicker } from './words.js';
 import { serializeRoom } from './serialize.js';
 
-const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const publicDir = path.join(rootDir, 'public');
+const sharedDir = path.join(rootDir, 'shared');
 
 export const ERROR_STATUS = {
   INVALID_VISIBILITY: 400,
@@ -92,6 +94,7 @@ export function createApp({
   });
 
   app.use(express.static(publicDir));
+  app.use('/shared', express.static(sharedDir));
 
   // Direct room links load the same single-page client shell.
   app.get('/room/:roomId', (req, res) => {

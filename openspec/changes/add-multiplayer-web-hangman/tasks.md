@@ -24,7 +24,7 @@
 
 ## 4. Multiplayer user interface
 
-- [ ] 4.1 Build the main lobby screen with public room listing, Create Room, Join Room by link, and Join Random Room actions
+- [x] 4.1 Build the main lobby screen with public room listing, Create Room, Join Room by link, and Join Random Room actions
 - [ ] 4.2 Build the room-creation flow with visibility and language selection before a room becomes joinable
 - [ ] 4.3 Build the waiting-room experience showing join status, room link sharing, and transition into gameplay when the second player joins
 - [ ] 4.4 Build the active gameplay screen with shared puzzle state, guessed letters, wrong-attempt progress, and synchronized status messaging

@@ -25,3 +25,12 @@ describe('application skeleton', () => {
     expect(res.headers['content-type']).toContain('text/html');
   });
 });
+
+describe('shared modules served to the browser', () => {
+  it('exposes shared code under /shared for the client to import', async () => {
+    const app = createApp();
+    const res = await request(app).get('/shared/models.js');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('VISIBILITY');
+  });
+});
