@@ -1,0 +1,122 @@
+# enso.yaml — Enso configuration.
+#
+# enso spawns `pi --mode rpc` repeatedly, sends this prompt over stdin, and
+# preserves the normal readable streamed output. It watches assistant output for two
+# substrings:
+#   - triggers.breakRestart → kill the child and respawn (loop continues)
+#   - triggers.allDone      → kill the child and exit 0 (we are done)
+#
+# The agent itself decides when to emit either string. Pick distinctive
+# values so they cannot appear by accident in normal output.
+
+triggers:
+  breakRestart: "<LOOPSIGNAL>BREAK & RESTART</LOOPSIGNAL>"
+  allDone: "<LOOPSIGNAL>ALL WORK IS DONE</LOOPSIGNAL>"
+
+# Pi transport idle watchdog. Raw Pi stdout activity resets this timer, including
+# hidden RPC protocol lines. Liveness checks Pi RPC responsiveness first. Work
+# nudging then asks an alive but quiet agent to resume useful output before Enso
+# restarts the loop with the same active persona/profile.
+idle:
+  timeout: 1m
+  liveness:
+    enabled: true
+    probeTimeout: 30s
+    onFailure: restart
+  work:
+    enabled: true
+    nudgePrompt: continue
+    nudgeTimeout: 1m
+    onFailure: restart
+
+# Optional Pi child-exit recovery. The default policy is fail: unexpected child
+# exits still fail the Enso run. Set onFailure to restart to start later loop
+# iterations after child crashes, capped by maxConsecutiveRestarts. Backoff is an
+# optional non-negative Go duration applied before each recovery restart.
+#
+# recovery:
+#   childExit:
+#     onFailure: fail # fail | restart
+#     maxConsecutiveRestarts: 3
+#     backoff: 0s
+
+# Curated allow-list of Pi CLI flags. Only the keys listed here are
+# accepted; unknown keys cause enso.yaml to fail validation.
+# pi:
+#   provider: openai-codex # --provider
+#   model: "gpt-5.5" # --model (empty = provider default)
+#   systemPrompt: "" # --system-prompt
+#   appendSystemPrompt:
+#     - SYSTEM.md # --append-system-prompt (repeatable; supports @file refs)
+#   noSession: true # --no-session
+#   models: [] # --models (repeatable)
+#   noTools: false # --no-tools
+#   noBuiltinTools: false # --no-builtin-tools
+#   tools: [] # --tools (repeatable)
+#   thinking: low # --thinking (off | minimal | low | medium | high | xhigh)
+#   extensions: [] # --extension (repeatable)
+#   noExtensions: false # --no-extensions
+#   skills: [] # --skill (repeatable)
+#   noSkills: false # --no-skills
+#   promptTemplates: [] # --prompt-template (repeatable)
+#   noPromptTemplates: false # --no-prompt-templates
+#   noThemes: true # --no-themes
+#   noContextFiles: false # --no-context-files
+
+# Task progress discovery reads one checkbox-based tasks.md file. Relative paths
+# resolve from the working directory; glob patterns must match exactly one file.
+tasks:
+  path: openspec/changes/*/tasks.md
+
+# Optional persona profiles let different loops use different Pi settings and prompts.
+# Uncomment and adapt this block when the active agent should route the next loop
+# explicitly with `<ENSO:NEXT_PERSONA>REVIEWER</ENSO:NEXT_PERSONA>` before the
+# normal break-restart signal.
+#
+personas:
+  default: DEVELOPER
+  profiles:
+    DEVELOPER:
+      pi:
+        provider: github-copilot
+        model: gpt-5.5
+        appendSystemPrompt:
+          - SYSTEM.md # --append-system-prompt (repeatable; supports @file refs)
+          - PROCESS.md
+          - TECH.md
+        thinking: low
+      prompt: |
+        openspec apply
+    REVIEWER-OPUS:
+      pi:
+        provider: github-copilot
+        model: claude-opus-4.7
+        appendSystemPrompt:
+          - SYSTEM.md # --append-system-prompt (repeatable; supports @file refs)
+          - PROCESS.md
+          - TECH.md
+        thinking: medium
+      prompt: |
+        Perform the review as stated in your instructions. Don't make any changes, only register the improvements.
+    REVIEWER-GPT:
+      pi:
+        provider: github-copilot
+        model: gpt-5.5
+        appendSystemPrompt:
+          - SYSTEM.md # --append-system-prompt (repeatable; supports @file refs)
+          - PROCESS.md
+          - TECH.md
+        thinking: medium
+      prompt: |
+        Perform the review as stated in your instructions. Don't make any changes, only register the improvements.
+
+# Prompt sent to Pi through the internal RPC transport when personas are omitted.
+# Keep these signal strings identical to triggers.breakRestart and triggers.allDone,
+# and mirror them in repository agent guidance when agents need workflow-specific
+# loop signals.
+# prompt: |
+#   openspec apply
+
+#   Continue working inside the first tasks.md markdown heading-2 section (`##`) that has unchecked tasks.
+#   Do not stop after completing one task if more unchecked tasks remain in that same section.
+#   Stop only at a completed section boundary, then emit the configured persona and loop signals.
