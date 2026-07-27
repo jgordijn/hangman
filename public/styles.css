@@ -1,0 +1,255 @@
+/* ===== Western comic visual system (5.1) ===== */
+:root {
+  --paper: #f3e4c2;
+  --paper-dark: #e3cf9f;
+  --ink: #2b1c14;
+  --wood: #6b3b22;
+  --wood-dark: #4a2615;
+  --gold: #e0a82e;
+  --gold-dark: #b9821b;
+  --red: #b3402f;
+  --green: #4f7a3a;
+  --sky: #d98a4b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Rockwell", "Courier New", Georgia, serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 50% -10%, #f6c87a 0%, var(--sky) 45%, #9c4a2a 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* drifting dust (5.2 ambient motion) */
+.dust {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.4), transparent),
+    radial-gradient(2px 2px at 70% 60%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1.5px 1.5px at 55% 20%, rgba(255,255,255,.25), transparent);
+  animation: drift 18s linear infinite;
+  opacity: .55;
+}
+@keyframes drift {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+
+.topbar { text-align: center; padding: 1.4rem 1rem .4rem; }
+.brand {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 3px 3px 0 var(--wood-dark), 6px 6px 0 rgba(0,0,0,.25);
+}
+.tagline { margin: .2rem 0 0; color: var(--paper); font-style: italic; }
+
+.app { max-width: 720px; margin: 0 auto; padding: 1rem; }
+.footer { text-align: center; color: var(--paper); padding: 1.2rem; font-size: .85rem; }
+
+/* ===== Panels (wanted-poster feel) ===== */
+.panel {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: 8px 8px 0 var(--wood-dark);
+  position: relative;
+}
+.section-title {
+  margin: .4rem 0 .8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-bottom: 3px dashed var(--wood);
+  padding-bottom: .3rem;
+}
+.status { font-size: 1.1rem; font-weight: bold; min-height: 1.4em; }
+.note, .status { margin: .6rem 0; }
+p.status { text-align: center; }
+
+/* ===== Buttons (5.1 / lobby expressiveness) ===== */
+.btn {
+  font-family: inherit;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: .7rem 1.1rem;
+  background: var(--paper-dark);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--wood-dark);
+  transition: transform .08s ease, box-shadow .08s ease;
+  margin: .3rem .3rem 0 0;
+}
+.btn:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 6px 6px 0 var(--wood-dark); }
+.btn:active:not(:disabled) { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--wood-dark); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.big { font-size: 1.15rem; padding: .9rem 1.2rem; }
+.btn.gold { background: var(--gold); }
+.btn.ghost { background: transparent; box-shadow: none; }
+
+.primary-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* ===== Lobby room cards ===== */
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: .7rem; }
+.room-card {
+  display: flex; flex-direction: column; gap: .25rem;
+  font-family: inherit; cursor: pointer; text-align: left;
+  background: var(--paper-dark);
+  border: 3px solid var(--ink); border-radius: 8px;
+  padding: .7rem; box-shadow: 4px 4px 0 var(--wood-dark);
+  transition: transform .1s ease;
+}
+.room-card:hover { transform: rotate(-1deg) scale(1.03); }
+.room-code { font-size: 1.2rem; font-weight: bold; letter-spacing: 2px; }
+.room-lang, .room-seats { font-size: .85rem; }
+
+.join-by-link { display: flex; gap: .4rem; margin: .8rem 0; flex-wrap: wrap; }
+.link-input {
+  flex: 1; font-family: inherit; padding: .6rem;
+  border: 3px solid var(--ink); border-radius: 8px; background: #fff8e9;
+  min-width: 160px;
+}
+
+.lang-badge {
+  display: inline-block; background: var(--wood); color: var(--paper);
+  padding: .25rem .7rem; border-radius: 999px; font-weight: bold; margin-bottom: .6rem;
+}
+
+.toggle-row { margin: .6rem 0; }
+.toggle-label { display: block; font-weight: bold; margin-bottom: .3rem; text-transform: uppercase; }
+.toggle-group { display: flex; gap: .4rem; flex-wrap: wrap; }
+.toggle {
+  font-family: inherit; cursor: pointer; padding: .5rem .8rem;
+  border: 3px solid var(--ink); border-radius: 8px; background: var(--paper-dark);
+}
+.toggle.active { background: var(--gold); box-shadow: inset 3px 3px 0 var(--gold-dark); }
+
+.share-box { display: flex; gap: .4rem; margin: .8rem 0; flex-wrap: wrap; }
+
+/* ===== Word puzzle ===== */
+.word { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1rem 0; }
+.slot {
+  width: 2.2rem; height: 2.8rem; border-bottom: 4px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; font-weight: bold;
+}
+.slot.filled { border-bottom-color: var(--green); }
+.pop { animation: pop .35s ease; }
+@keyframes pop { 0% { transform: scale(0) rotate(-15deg); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+.wrong-letters { text-align: center; color: var(--red); font-weight: bold; min-height: 1.2em; }
+
+/* ===== Keyboard ===== */
+.keyboard { display: grid; grid-template-columns: repeat(9, 1fr); gap: .35rem; margin: 1rem 0; }
+.key {
+  font-family: inherit; font-weight: bold; cursor: pointer;
+  aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 6px;
+  background: var(--paper-dark); box-shadow: 2px 2px 0 var(--wood-dark);
+}
+.key:hover:not(:disabled) { background: var(--gold); }
+.key:disabled { opacity: .4; cursor: not-allowed; }
+.key.correct { background: var(--green); color: #fff; }
+.key.wrong { background: var(--red); color: #fff; }
+
+/* ===== Result + feedback (5.3) ===== */
+.result { text-align: center; font-size: 1.4rem; font-weight: bold; margin: .8rem 0; }
+.result.win { color: var(--green); animation: cheer .6s ease; }
+.result.loss { color: var(--red); animation: shake .5s ease; }
+@keyframes cheer { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15) rotate(2deg); } }
+.banner {
+  background: var(--red); color: var(--paper); border: 3px solid var(--ink);
+  border-radius: 8px; padding: .7rem 1rem; margin-bottom: 1rem; font-weight: bold; text-align: center;
+}
+.shake { animation: shake .5s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); } 40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+}
+.flash-correct { animation: flash-green .45s ease; }
+.flash-wrong { animation: flash-red .45s ease; }
+@keyframes flash-green {
+  0% { box-shadow: 8px 8px 0 var(--wood-dark), 0 0 0 0 rgba(79,122,58,.0); }
+  40% { box-shadow: 8px 8px 0 var(--wood-dark), 0 0 0 8px rgba(79,122,58,.45); }
+  100% { box-shadow: 8px 8px 0 var(--wood-dark), 0 0 0 0 rgba(79,122,58,.0); }
+}
+@keyframes flash-red {
+  0% { box-shadow: 8px 8px 0 var(--wood-dark); }
+  30% { box-shadow: 8px 8px 0 var(--red); transform: translateX(-3px); }
+  60% { transform: translateX(3px); }
+  100% { box-shadow: 8px 8px 0 var(--wood-dark); transform: translateX(0); }
+}
+
+/* ===== Gallows scene + Dalton outlaw (5.2 / 5.4) ===== */
+.scene { display: flex; justify-content: center; margin: 1rem 0; }
+.gallows { width: min(340px, 90%); height: auto; background: transparent; }
+.ground { fill: var(--wood-dark); }
+.beam { fill: var(--wood); stroke: var(--wood-dark); stroke-width: 2; }
+.brace { fill: var(--wood-dark); }
+.rope { fill: #6b4a2a; }
+.wanted-sign {
+  font-family: "Rockwell", Georgia, serif;
+  font-size: 14px;
+  font-weight: bold;
+  fill: var(--red);
+  letter-spacing: 2px;
+  transform-origin: 200px 48px;
+  animation: sign-sway 3.8s ease-in-out infinite;
+}
+@keyframes sign-sway {
+  0%,100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* gentle sway of the whole rig (ambient motion) */
+.sway { transform-origin: 154px 28px; animation: sway 4.5s ease-in-out infinite; }
+@keyframes sway {
+  0%,100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+.mote { fill: rgba(255,255,255,.65); }
+.m1 { animation: mote 5s ease-in-out infinite; }
+.m2 { animation: mote 6.5s ease-in-out infinite reverse; }
+.m3 { animation: mote 4.2s ease-in-out infinite; }
+@keyframes mote {
+  0%,100% { transform: translate(0,0); opacity: .3; }
+  50% { transform: translate(8px,-12px); opacity: .8; }
+}
+
+/* Dalton-style outlaw: yellow/black stripes + dark hat */
+.outlaw .part { opacity: 0; transition: opacity .3s ease; }
+.head { fill: #f1c27d; stroke: var(--ink); stroke-width: 3; }
+.hat, .hat-brim { fill: #2b2b2b; stroke: var(--ink); stroke-width: 1; }
+.eye { fill: var(--ink); }
+.mustache { fill: none; stroke: var(--ink); stroke-width: 2; }
+.body { stroke: var(--ink); stroke-width: 3; }
+.belt { fill: var(--wood-dark); }
+.limb { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.boot { fill: #2b2b2b; }
+
+/* reveal body parts as wrong guesses accumulate */
+.stage-1 .p1, .stage-2 .p1, .stage-3 .p1, .stage-4 .p1, .stage-5 .p1, .stage-6 .p1 { opacity: 1; }
+.stage-2 .p2, .stage-3 .p2, .stage-4 .p2, .stage-5 .p2, .stage-6 .p2 { opacity: 1; }
+.stage-3 .p3, .stage-4 .p3, .stage-5 .p3, .stage-6 .p3 { opacity: 1; }
+.stage-4 .p4, .stage-5 .p4, .stage-6 .p4 { opacity: 1; }
+.stage-5 .p5, .stage-6 .p5 { opacity: 1; }
+.stage-6 .p6 { opacity: 1; }
+
+.scene.doomed .outlaw { animation: dangle 1.6s ease-in-out infinite; transform-origin: 154px 40px; }
+.scene.doomed .eye { fill: var(--red); }
+@keyframes dangle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.create-form { margin-top: 1rem; border-top: 3px dashed var(--wood); padding-top: 1rem; }
